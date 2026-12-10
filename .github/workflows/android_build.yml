@@ -62,17 +62,17 @@ jobs:
     - name: Configure Release Signing Keystore
       run: |
         if [ -n "${{ secrets.KEYSTORE_BASE64 }}" ]; then
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > "${GITHUB_WORKSPACE}/my-upload-key.jks"
-          echo "KEYSTORE_PATH=${GITHUB_WORKSPACE}/my-upload-key.jks" >> $GITHUB_ENV
+          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > "${GITHUB_WORKSPACE}/securevault-key.jks"
+          echo "KEYSTORE_PATH=${GITHUB_WORKSPACE}/securevault-key.jks" >> $GITHUB_ENV
           echo "STORE_PASSWORD=${{ secrets.STORE_PASSWORD }}" >> $GITHUB_ENV
           echo "KEY_PASSWORD=${{ secrets.KEY_PASSWORD }}" >> $GITHUB_ENV
         else
           PASS="SecureVaultRelease2026!"
-          keytool -genkey -v -keystore "${GITHUB_WORKSPACE}/my-upload-key.jks" \
-            -storepass "${PASS}" -alias upload -keypass "${PASS}" \
+          keytool -genkey -v -keystore "${GITHUB_WORKSPACE}/securevault-key.jks" \
+            -storepass "${PASS}" -alias securevault -keypass "${PASS}" \
             -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Secure Vault, OU=Mobile Security, O=HM Ibrahim, C=BD"
-          echo "KEYSTORE_PATH=${GITHUB_WORKSPACE}/my-upload-key.jks" >> $GITHUB_ENV
+          echo "KEYSTORE_PATH=${GITHUB_WORKSPACE}/securevault-key.jks" >> $GITHUB_ENV
           echo "STORE_PASSWORD=${PASS}" >> $GITHUB_ENV
           echo "KEY_PASSWORD=${PASS}" >> $GITHUB_ENV
         fi
