@@ -1,0 +1,6 @@
+{
+  "name": "Secure Vault",
+  "description": "Zero-Knowledge Personal Secure Vault with Military-Grade AES-256-GCM, PBKDF2 (310,000 iter), StrongBox Keystore PIN, Strong Biometrics, and Encrypted Google Drive Cloud Sync",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

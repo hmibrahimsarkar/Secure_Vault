@@ -1,0 +1,353 @@
+<resources>
+    <string name="app_name">Secure Vault</string>
+    <string name="setup_title">মাস্টার পাসওয়ার্ড সেট করুন</string>
+    <string name="setup_subtitle">আপনার ভল্ট সুরক্ষিত করতে একটি শক্তিশালী মাস্টার পাসওয়ার্ড তৈরি করুন। ভুলে গেলে এই পাসওয়ার্ড পুনরুদ্ধার করা যাবে না।</string>
+    <string name="master_password">মাস্টার পাসওয়ার্ড</string>
+    <string name="confirm_master_password">মাস্টার পাসওয়ার্ড নিশ্চিত করুন</string>
+    <string name="setup_checkbox_warning">আমি বুঝতে পেরেছি যে আমার মাস্টার পাসওয়ার্ড ভুলে গেলে আমার ডেটা পুনরুদ্ধার করা যাবে না।</string>
+    <string name="create_vault">ভল্ট তৈরি করুন</string>
+    <string name="error_password_too_short">পাসওয়ার্ড কমপক্ষে ১০ অক্ষরের হতে হবে।</string>
+    <string name="error_passwords_dont_match">পাসওয়ার্ড মিলছে না।</string>
+    <string name="error_checkbox_required">দয়া করে নিশ্চিত করুন যে আপনি বুঝতে পেরেছেন।</string>
+
+    <string name="unlock_title">ভল্ট আনলক করুন</string>
+    <string name="unlock_subtitle">আপনার ভল্ট অ্যাক্সেস করতে মাস্টার পাসওয়ার্ড লিখুন।</string>
+    <string name="unlock_button">আনলক করুন</string>
+    <string name="unlock_biometric">বায়োমেট্রিক দিয়ে আনলক করুন</string>
+    <string name="error_wrong_password">ভুল মাস্টার পাসওয়ার্ড।</string>
+    <string name="locked_out_message">অনেকবার ভুল চেষ্টা করা হয়েছে। অনুগ্রহ করে %d সেকেন্ড অপেক্ষা করুন।</string>
+    <string name="locked_due_to_inactivity">নিষ্ক্রিয়তার কারণে লক করা হয়েছে।</string>
+
+    <string name="dashboard_title">আমার ভল্ট</string>
+    <string name="search_hint">এন্ট্রি খুঁজুন...</string>
+    <string name="category_all">সব</string>
+    <string name="category_bank">ব্যাংক</string>
+    <string name="category_email">ইমেইল</string>
+    <string name="category_social">সোশ্যাল</string>
+    <string name="category_work">অফিস</string>
+    <string name="category_shopping">শপিং</string>
+    <string name="category_other">অন্যান্য</string>
+    <string name="sort_title_az">শিরোনাম A-Z</string>
+    <string name="sort_title_za">শিরোনাম Z-A</string>
+    <string name="sort_updated">সম্প্রতি আপডেট করা</string>
+    <string name="sort_created">সম্প্রতি তৈরি করা</string>
+    <string name="empty_vault">কোনো ভল্ট এন্ট্রি পাওয়া যায়নি।</string>
+    <string name="add_entry">এন্ট্রি যোগ করুন</string>
+
+    <string name="entry_detail_title">এন্ট্রির বিবরণ</string>
+    <string name="username">ইউজারনেম</string>
+    <string name="password">পাসওয়ার্ড</string>
+    <string name="url">ওয়েবসাইট ইউআরএল</string>
+    <string name="category">ক্যাটেগরি</string>
+    <string name="notes">নোট</string>
+    <string name="tags">ট্যাগ (কমা দিয়ে আলাদা করুন)</string>
+    <string name="created_at">তৈরির সময়</string>
+    <string name="updated_at">আপডেটের সময়</string>
+    <string name="password_updated_at">পাসওয়ার্ড আপডেটের সময়</string>
+    <string name="copy_username">ইউজারনেম কপি করুন</string>
+    <string name="copy_password">পাসওয়ার্ড কপি করুন</string>
+    <string name="copy_url">ইউআরএল খুলুন</string>
+    <string name="edit">সম্পাদনা</string>
+    <string name="duplicate">ডুপ্লিকেট করুন</string>
+    <string name="delete">মুছে ফেলুন</string>
+    <string name="confirm_delete">আপনি কি নিশ্চিত যে এই এন্ট্রিটি মুছে ফেলতে চান?</string>
+    <string name="clipboard_copied">ক্লিপবোর্ডে কপি করা হয়েছে। ৩০ সেকেন্ডের মধ্যে মুছে ফেলা হবে।</string>
+    <string name="clipboard_cleared">নিরাপত্তার জন্য ক্লিপবোর্ড মুছে ফেলা হয়েছে।</string>
+
+    <string name="add_entry_title">নতুন এন্ট্রি</string>
+    <string name="edit_entry_title">এন্ট্রি সম্পাদনা</string>
+    <string name="title_required">শিরোনাম প্রয়োজন</string>
+    <string name="password_required">পাসওয়ার্ড প্রয়োজন</string>
+    <string name="save">সংরক্ষণ</string>
+    <string name="cancel">বাতিল</string>
+    <string name="unsaved_changes_title">সংরক্ষণ করা হয়নি এমন পরিবর্তন</string>
+    <string name="unsaved_changes_message">আপনার অসংরক্ষিত পরিবর্তন আছে। আপনি কি এগুলো বাতিল করতে চান?</string>
+    <string name="discard">বাতিল করুন</string>
+
+    <string name="generator_title">পাসওয়ার্ড জেনারেটর</string>
+    <string name="length">দৈর্ঘ্য: %d</string>
+    <string name="uppercase">বড় হাতের অক্ষর (A-Z)</string>
+    <string name="lowercase">ছোট হাতের অক্ষর (a-z)</string>
+    <string name="numbers">সংখ্যা (0-9)</string>
+    <string name="symbols">প্রতীক (!@#$)</string>
+    <string name="avoid_ambiguous">দ্বিধাদ্বন্দ্বপূর্ণ অক্ষর এড়িয়ে চলুন (0, O, l, 1, I)</string>
+    <string name="regenerate">পুনরায় তৈরি করুন</string>
+    <string name="use_password">এই পাসওয়ার্ড ব্যবহার করুন</string>
+
+    <string name="strength_weak">দুর্বল</string>
+    <string name="strength_medium">মাঝারি</string>
+    <string name="strength_strong">শক্তিশালী</string>
+
+    <string name="health_title">ভল্ট স্বাস্থ্য</string>
+    <string name="health_subtitle">সংরক্ষিত পাসওয়ার্ডের নিরাপত্তা পরীক্ষা।</string>
+    <string name="health_no_issues">কোনো নিরাপত্তা সমস্যা পাওয়া যায়নি। দারুণ কাজ!</string>
+    <string name="issue_weak">দুর্বল পাসওয়ার্ড শক্তি</string>
+    <string name="issue_reused">একাধিক এন্ট্রিতে একই পাসওয়ার্ড ব্যবহার করা হয়েছে</string>
+    <string name="issue_old">১৮০ দিনের বেশি সময় ধরে পাসওয়ার্ড পরিবর্তন করা হয়নি</string>
+
+    <string name="settings_title">সেটিংস</string>
+    <string name="change_master_password">মাস্টার পাসওয়ার্ড পরিবর্তন করুন</string>
+    <string name="current_master_password">বর্তমান মাস্টার পাসওয়ার্ড</string>
+    <string name="new_master_password">নতুন মাস্টার পাসওয়ার্ড</string>
+    <string name="confirm_new_master_password">নতুন মাস্টার পাসওয়ার্ড নিশ্চিত করুন</string>
+    <string name="auto_lock_duration">অটো-লক সময়সীমা</string>
+    <string name="autolock_30_sec">৩০ সেকেন্ড</string>
+    <string name="autolock_1_min">১ মিনিট</string>
+    <string name="autolock_2_min">২ মিনিট</string>
+    <string name="autolock_5_min">৫ মিনিট</string>
+    <string name="autolock_10_min">১০ মিনিট</string>
+    <string name="autolock_15_min">১৫ মিনিট</string>
+    <string name="autolock_30_min">৩০ মিনিট</string>
+    <string name="autolock_never">কখনই না</string>
+    <string name="default_generator_length">ডিফল্ট জেনারেটর দৈর্ঘ্য</string>
+    <string name="theme_setting">থিম</string>
+    <string name="theme_system">সিস্টেম ডিফল্ট</string>
+    <string name="theme_light">হালকা</string>
+    <string name="theme_dark">গাঢ়</string>
+    <string name="language_setting">ভাষা</string>
+    <string name="success_password_changed">মাস্টার পাসওয়ার্ড সফলভাবে পরিবর্তন করা হয়েছে।</string>
+    <string name="error_wrong_current_password">বর্তমান মাস্টার পাসওয়ার্ড ভুল।</string>
+
+    <string name="backup_title">ব্যাকআপ ও রিস্টোর</string>
+    <string name="export_backup">এনক্রিপ্টেড ব্যাকআপ এক্সপোর্ট করুন</string>
+    <string name="import_backup">ব্যাকআপ ইম্পোর্ট করুন</string>
+    <string name="backup_password">ব্যাকআপ পাসওয়ার্ড (ন্যূনতম ১০ অক্ষর)</string>
+    <string name="confirm_backup_password">ব্যাকআপ পাসওয়ার্ড নিশ্চিত করুন</string>
+    <string name="import_mode_title">ইম্পোর্ট দ্বন্দ্ব সমাধান</string>
+    <string name="import_mode_message">ইম্পোর্ট করা এন্ট্রিগুলো কীভাবে পরিচালনা করবেন তা বেছে নিন।</string>
+    <string name="merge">মার্জ করুন (নতুন রাখুন / অনুপস্থিত যোগ করুন)</string>
+    <string name="replace">সম্পূর্ণরূূপে প্রতিস্থাপন করুন</string>
+    <string name="success_export">ব্যাকআপ সফলভাবে এক্সপোর্ট করা হয়েছে।</string>
+    <string name="success_import">ব্যাকআপ সফলভাবে ইম্পোর্ট করা হয়েছে।</string>
+    <string name="error_invalid_backup">অবৈধ বা ক্ষতিগ্রস্ত ব্যাকআপ ফাইল।</string>
+    <string name="error_file_too_large">ফাইলের আকার ৫ এমবি সীমা অতিক্রম করেছে।</string>
+
+    <string name="nav_vault">ভল্ট</string>
+    <string name="nav_generator">জেনারেটর</string>
+    <string name="nav_health">স্বাস্থ্য</string>
+    <string name="nav_settings">সেটিংস</string>
+    <string name="nav_backup">ব্যাকআপ</string>
+
+    <string name="recovery_key_title">জরুরী রিকভারি কি (Recovery Key)</string>
+    <string name="recovery_key_subtitle">এই রিকভারি কি নিরাপদে সংরক্ষণ করুন। মাস্টার পাসওয়ার্ড ভুলে গেলে ভল্ট পুনরুদ্ধারের এটিই একমাত্র উপায়।</string>
+    <string name="recovery_key_warning">কখনো আপনার রিকভারি কি কারো সাথে শেয়ার করবেন না। এটি আমাদের সার্ভারে সংরক্ষণ করা হয় না।</string>
+    <string name="copy_recovery_key">রিকভারি কি কপি করুন</string>
+    <string name="print_friendly">প্রিন্ট / পিডিএফ দৃশ্য</string>
+    <string name="recovery_challenge_title">রিকভারি কি নিশ্চিত করুন</string>
+    <string name="recovery_challenge_prompt">নিশ্চিত করার জন্য আপনার রিকভারি কি থেকে নির্দিষ্ট পজিশনের অক্ষরগুলো লিখুন।</string>
+    <string name="character_at_position">%d তম পজিশনের অক্ষর</string>
+    <string name="confirm_saved">আমি আমার রিকভারি কি সংরক্ষণ করেছি</string>
+    <string name="forgot_password">মাস্টার পাসওয়ার্ড ভুলে গেছেন?</string>
+    <string name="forgot_password_subtitle">আপনার মাস্টার পাসওয়ার্ড রিসেট করতে আপনার রিকভারি কি লিখুন।</string>
+    <string name="recovery_key_input">রিকভারি কি (Base32)</string>
+    <string name="reset_master_password">মাস্টার পাসওয়ার্ড রিসেট করুন</string>
+    <string name="error_wrong_recovery_key">ভুল রিকভারি কি।</string>
+    <string name="recovery_lost_warning">আপনি যদি আপনার মাস্টার পাসওয়ার্ড এবং রিকভারি কি উভয়ই হারিয়ে ফেলেন, তবে আপনার ডেটা পুনরুদ্ধার করা সম্ভব নয়। কোনো সার্ভার-সাইড পাসওয়ার্ড রিসেট নেই।</string>
+    <string name="regenerate_recovery_key">রিকভারি কি পুনরায় তৈরি করুন</string>
+    <string name="regenerate_recovery_subtitle">রিকভারি কি পুনরায় তৈরি করতে মাস্টার পাসওয়ার্ড প্রয়োজন এবং আগের রিকভারি কি বাতিল হয়ে যাবে।</string>
+    <string name="recovery_key_copied">রিকভারি কি ক্লিপবোর্ডে কপি করা হয়েছে।</string>
+
+    <string name="sync_title">ক্লাউড সিঙ্ক</string>
+    <string name="sync_status_idle">ক্লাউড সিঙ্ক প্রস্তুত</string>
+    <string name="sync_status_syncing">গুগল ড্রাইভের সাথে সিঙ্ক হচ্ছে…</string>
+    <string name="sync_status_synced">গুগল ড্রাইভের সাথে সিঙ্ক সম্পন্ন হয়েছে</string>
+    <string name="sync_status_error">সিঙ্ক ত্রুটি</string>
+    <string name="sync_now">এখনই সিঙ্ক করুন</string>
+    <string name="sync_wifi_only">শুধুমাত্র ওয়াই-ফাই তে সিঙ্ক করুন</string>
+    <string name="sync_changes_summary">সিঙ্কের বিবরণ</string>
+
+    <!-- Google Account Section -->
+    <string name="google_account_section_title">গুগল অ্যাকাউন্ট ও ক্লাউড</string>
+    <string name="google_account_status_connected">সংযুক্ত আছে</string>
+    <string name="google_account_status_disconnected">সংযুক্ত নেই</string>
+    <string name="google_sign_in">গুগল দিয়ে সাইন ইন করুন</string>
+    <string name="google_sign_out">সাইন আউট করুন</string>
+    <string name="delete_cloud_copy">ক্লাউড কপি মুছে ফেলুন</string>
+    <string name="confirm_delete_cloud_copy_title">ক্লাউড কপি মুছে ফেলবেন?</string>
+    <string name="confirm_delete_cloud_copy_message">এটি আপনার গুগল ড্রাইভ অ্যাপ ডেটা থেকে এনক্রিপ্ট করা ব্যাকআপ স্থায়ীভাবে মুছে ফেলবে। আপনার ডিভাইসের ভল্ট অক্ষত থাকবে।</string>
+    <string name="cloud_copy_deleted_success">ক্লাউড ভল্ট ব্যাকআপ সফলভাবে মুছে ফেলা হয়েছে।</string>
+    <string name="cloud_copy_delete_failed">ক্লাউড ভল্ট ব্যাকআপ মুছে ফেলা ব্যর্থ হয়েছে।</string>
+    <string name="google_sign_in_success">গুগল সাইন ইন সফল হয়েছে।</string>
+    <string name="google_sign_out_success">গুগল থেকে সাইন আউট করা হয়েছে।</string>
+    <string name="google_sign_in_failed">গুগল সাইন ইন ব্যর্থ হয়েছে।</string>
+    <string name="sync_enabled_title">ক্লাউড সিঙ্ক সক্রিয় করুন</string>
+    <string name="sync_enabled_desc">ভল্টের পরিবর্তনগুলো স্বয়ংক্রিয়ভাবে সিঙ্ক করুন</string>
+    <string name="sync_wifi_only_desc">শুধুমাত্র ওয়াই-ফাই সংযুক্ত থাকলে সিঙ্ক করুন</string>
+    <string name="sync_enabled_success">ক্লাউড সিঙ্ক সক্রিয় করা হয়েছে।</string>
+    <string name="sync_disabled_success">ক্লাউড সিঙ্ক নিষ্ক্রিয় করা হয়েছে।</string>
+    <string name="sync_requires_signin">সিঙ্ক করতে অনুগ্রহ করে গুগল দিয়ে সাইন ইন করুন।</string>
+    <string name="sync_triggered_success">সিঙ্ক সফলভাবে সম্পন্ন হয়েছে।</string>
+    <string name="sync_triggered_failed">সিঙ্ক ব্যর্থ হয়েছে: %s</string>
+
+    <!-- PIN Management Section -->
+    <string name="pin_section_title">পিন আনলক</string>
+    <string name="pin_status_enabled">৬-সংখ্যার পিন সক্রিয় রয়েছে</string>
+    <string name="pin_status_disabled">পিন আনলক নিষ্ক্রিয় রয়েছে</string>
+    <string name="enable_pin">পিন সেট আপ করুন</string>
+    <string name="change_pin">পিন পরিবর্তন করুন</string>
+    <string name="disable_pin">পিন নিষ্ক্রিয় করুন</string>
+    <string name="enter_master_password_prompt">মাস্টার পাসওয়ার্ড লিখুন</string>
+    <string name="new_pin_label">নতুন ৬-সংখ্যার পিন</string>
+    <string name="confirm_new_pin_label">নতুন ৬-সংখ্যার পিন নিশ্চিত করুন</string>
+    <string name="confirm_disable_pin_title">পিন আনলক নিষ্ক্রিয় করবেন?</string>
+    <string name="confirm_disable_pin_message">আপনি কি নিশ্চিত যে পিন আনলক নিষ্ক্রিয় করতে চান? ভল্ট আনলক করতে আপনার মাস্টার পাসওয়ার্ড প্রয়োজন হবে।</string>
+    <string name="pin_enabled_success">পিন সফলভাবে সেট আপ হয়েছে।</string>
+    <string name="pin_changed_success">পিন সফলভাবে পরিবর্তন করা হয়েছে।</string>
+    <string name="pin_disabled_success">পিন আনলক নিষ্ক্রিয় করা হয়েছে।</string>
+    <string name="error_pin_must_be_6_digits">পিন অবশ্যই ঠিক ৬টি সংখ্যা হতে হবে।</string>
+    <string name="error_pins_do_not_match">পিন মিলছে না।</string>
+    <string name="pin_setup_title">৬-সংখ্যার পিন সেট আপ করুন</string>
+    <string name="pin_setup_subtitle">দ্রুত ও সুরক্ষিত অ্যাক্সেসের জন্য একটি ৬-সংখ্যার পিন তৈরি করুন।</string>
+    <string name="pin_setup_enter_pin">একটি ৬-সংখ্যার পিন লিখুন</string>
+    <string name="pin_setup_confirm_pin">পুনরায় ৬-সংখ্যার পিন লিখুন</string>
+    <string name="pin_setup_skip">আপাতত থাক</string>
+    <string name="pin_unlock_title">পিন লিখুন</string>
+    <string name="pin_use_master_password">মাস্টার পাসওয়ার্ড ব্যবহার করুন</string>
+    <string name="pin_use_pin">পিন ব্যবহার করুন</string>
+    <string name="error_wrong_pin">ভুল পিন।</string>
+    <string name="pin_keypad_delete">মুছুন</string>
+
+    <!-- Recovery Key Section -->
+    <string name="recovery_section_title">জরুরী রিকভারি কি</string>
+    <string name="recovery_status_active">রিকভারি কি সক্রিয় ও সুরক্ষিত রয়েছে</string>
+    <string name="confirm_regenerate_recovery_title">রিকভারি কি পুনরায় তৈরি করবেন?</string>
+    <string name="confirm_regenerate_recovery_message">রিকভারি কি পুনরায় তৈরি করলে আগের কি তাৎক্ষণিকভাবে বাতিল হয়ে যাবে। নতুন কি নিরাপদে সংরক্ষণ করতে হবে।</string>
+    <string name="recovery_regenerate_dialog_title">নতুন রিকভারি কি তৈরি করা হয়েছে</string>
+    <string name="recovery_regenerated_success">রিকভারি কি সফলভাবে পুনরায় তৈরি হয়েছে।</string>
+
+    <!-- Biometric Section -->
+    <string name="biometric_section_title">বায়োমেট্রিক নিরাপত্তা</string>
+    <string name="biometric_toggle_title">বায়োমেট্রিক দিয়ে আনলক করুন</string>
+    <string name="biometric_toggle_desc">ফিঙ্গারপ্রিন্ট বা ফেস রিকগনিশন ব্যবহার করুন (Class 3 Strong)</string>
+    <string name="biometric_requires_pin_hint">প্রথমে ৬-সংখ্যার পিন সেট আপ থাকা আবশ্যক</string>
+    <string name="biometric_requires_pin">বায়োমেট্রিক চালু করতে অনুগ্রহ করে প্রথমে ৬-সংখ্যার পিন সেট আপ করুন।</string>
+    <string name="biometric_setup_pin_action">পিন সেট করুন</string>
+    <string name="biometric_not_enrolled">ডিভাইসে কোনো ফিঙ্গারপ্রিন্ট বা ফেস যুক্ত নেই। ফোনের সেটিংস থেকে বায়োমেট্রিক যুক্ত করুন।</string>
+    <string name="biometric_enroll_action">সেটিংস খুলুন</string>
+    <string name="biometric_activity_error">বর্তমান স্ক্রিন থেকে বায়োমেট্রিক চালু করা যাচ্ছে না।</string>
+    <string name="biometric_prompt_title">বায়োমেট্রিক নিশ্চিতকরণ</string>
+    <string name="biometric_prompt_subtitle">বায়োমেট্রিক আনলক সক্রিয় করতে পরিচয় নিশ্চিত করুন</string>
+    <string name="biometric_enabled_success">বায়োমেট্রিক আনলক সক্রিয় করা হয়েছে।</string>
+    <string name="biometric_disabled_success">বায়োমেট্রিক আনলক নিষ্ক্রিয় করা হয়েছে।</string>
+    <string name="biometric_auth_failed">বায়োমেট্রিক যাচাইকরণ ব্যর্থ বা বাতিল হয়েছে।</string>
+    <string name="biometric_not_available">এই ডিভাইসে শক্তিশালী বায়োমেট্রিক হার্ডওয়্যার উপলব্ধ নেই।</string>
+
+    <!-- General / Section Headers -->
+    <string name="security_section_title">নিরাপত্তা ও ক্রেডেনশিয়াল</string>
+    <string name="preferences_section_title">পছন্দ ও রূপরেখা</string>
+    <string name="legal_support_section_title">তথ্য, নীতিমালা ও সহায়তা</string>
+    <string name="master_password_section_title">মাস্টার পাসওয়ার্ড</string>
+    <string name="change_master_password_desc">আপনার ভল্টের মাস্টার পাসওয়ার্ড আপডেট করুন</string>
+    <string name="action_change">পরিবর্তন</string>
+    <string name="action_close">বন্ধ করুন</string>
+    <string name="status_active">সক্রিয়</string>
+    <string name="status_inactive">নিষ্ক্রিয়</string>
+
+    <!-- About App & Developer Section -->
+    <string name="about_title">সিকিউর ভল্ট সম্পর্কে</string>
+    <string name="about_subtitle">জিরো-নলেজ, অফলাইন-ফার্স্ট ব্যক্তিগত পাসওয়ার্ড ও ক্রেডেনশিয়াল ম্যানেজার — সর্বোচ্চ এন্ড-টু-এন্ড ক্রিপ্টোগ্রাফিতে তৈরি।</string>
+    <string name="about_mission_title">আপসহীন ডিজিটাল নিরাপত্তা</string>
+    <string name="about_mission_body">সিকিউর ভল্ট (Secure Vault) সম্পূর্ণ স্বতন্ত্র ক্রিপ্টোগ্রাফিক নিরাপত্তার ওপর ভিত্তি করে নির্মিত। আপনার প্রতিটি পাসওয়ার্ড এবং গোপনীয় তথ্য ডিভাইস থেকে বের হওয়ার আগেই এনক্রিপ্ট হয়। আমাদের কোনো নিজস্ব সার্ভার বা গোপন ট্র্যাকার নেই—আপনার ডেটার সম্পূর্ণ মালিকানা ও নিয়ন্ত্রণ কেবল আপনার হাতেই থাকে।</string>
+    <string name="about_features_title">মূল নিরাপত্তা কাঠামো</string>
+    <string name="about_feat_1_title">অথেনটিকেটেড এনক্রিপশন</string>
+    <string name="about_feat_1_desc">AES-256-GCM ২৫৬-বিট সাইফার আপনার ডেটার গোপনীয়তা নিশ্চিত করে এবং যেকোনো অননুমোদিত পরিবর্তন শনাক্ত করে।</string>
+    <string name="about_feat_2_title">কি-স্ট্রেচিং ও ডাবল র‍্যাপিং</string>
+    <string name="about_feat_2_desc">PBKDF2-HMAC-SHA256 (৩,১০,০০০ পুনরাবৃত্তি) আপনার ভল্ট কি-কে মাস্টার পাসওয়ার্ড ও রিকভারি কি দ্বারা পৃথকভাবে সুরক্ষিত রাখে।</string>
+    <string name="about_feat_3_title">হার্ডওয়্যার কিস্টোর নিরাপত্তা</string>
+    <string name="about_feat_3_desc">৬-সংখ্যার পিন এবং বায়োমেট্রিক ক্লাস-৩ স্ট্রং নিরাপত্তা অ্যান্ড্রয়েড কিস্টোর (TEE/StrongBox) হার্ডওয়্যার আইসোলেশনে সুরক্ষিত থাকে।</string>
+    <string name="about_feat_4_title">ব্যক্তিগত গুগল ড্রাইভ সিঙ্ক</string>
+    <string name="about_feat_4_desc">একাধিক ডিভাইসের মধ্যে প্রতিটি এন্ট্রির সময়কাল অনুযায়ী স্বয়ংক্রিয় কনফ্লিক্ট-মুক্ত মার্জ ও গুগল ড্রাইভের গোপন appDataFolder-এ ব্যাকআপ।</string>
+    <string name="app_version_label">সংস্করণ</string>
+    <string name="app_build_label">নিরাপত্তা মানদণ্ড</string>
+    <string name="crypto_spec_title">ক্রিপ্টোগ্রাফি ও কারিগরি বিবরণ</string>
+    <string name="crypto_spec_desc">• সাইফার সুইট: AES-256-GCM (১২৮-বিট অথ ট্যাগ, র‍্যান্ডম ৯৬-বিট IV)\n• কি ডেরিভেশন: PBKDF2WithHmacSHA256 (৩,১০,০০০ পুনরাবৃত্তি)\n• মেমোরি সুরক্ষা: লক করার সাথে সাথে কি জিরো-আউট করা হয়\n• স্ক্রিন গার্ড: রিলিজ বিল্ডে FLAG_SECURE সক্রিয়\n• ক্লিপবোর্ড সুরক্ষা: কপি করার ৩০ সেকেন্ড পর স্বয়ংক্রিয়ভাবে মুছে যায়</string>
+    <string name="developer_section_title">প্রধান ডেভেলপার ও স্থপতি</string>
+    <string name="developer_name">H.M. Ibrahim Toha Sarkar</string>
+    <string name="developer_role">মোবাইল সিকিউরিটি আর্কিটেক্ট ও কোটলিন ইঞ্জিনিয়ার</string>
+    <string name="developer_bio">জিরো-নলেজ মোবাইল ক্রিপ্টোগ্রাফি, হার্ডওয়্যার-সুরক্ষিত অ্যান্ড্রয়েড সিকিউরিটি সিস্টেম এবং গোপনীয়তা-কেন্দ্রিক আধুনিক জেটপ্যাক কম্পোজ অ্যাপ্লিকেশন নির্মাণে নিবেদিতপ্রাণ সফটওয়্যার ইঞ্জিনিয়ার।</string>
+    <string name="developer_contact_title">ডেভেলপারের সাথে যোগাযোগ</string>
+    <string name="contact_email_label">ইমেইল</string>
+    <string name="contact_github_label">গিটহাব</string>
+    <string name="about_footer_note">সর্বোচ্চ গোপনীয়তা ও নির্ভরযোগ্যতার জন্য যত্নসহকারে নির্মিত। © ২০২৬ H.M. Ibrahim Toha Sarkar।</string>
+
+    <!-- Privacy Policy Section -->
+    <string name="privacy_policy_title">গোপনীয়তা নীতি</string>
+    <string name="privacy_policy_subtitle">আপনার গোপনীয়তা আমাদের পরম অঙ্গীকার: কোনো সার্ভার নেই, কোনো ট্র্যাকার নেই, ডেটার সম্পূর্ণ মালিকানা আপনার।</string>
+    <string name="privacy_last_updated">সর্বশেষ হালনাগাদ: ডিসেম্বর ২০২৬ • সংস্করণ ২.০</string>
+    <string name="privacy_sec_zk_title">১. জিরো-নলেজ আর্কিটেকচার</string>
+    <string name="privacy_sec_zk_body">সিকিউর ভল্ট সম্পূর্ণরূপে জিরো-নলেজ নিরাপত্তা মডেলের ওপর ভিত্তি করে তৈরি। আমাদের কোনো কেন্দ্রীয় সার্ভার নেই, আমরা আপনার মাস্টার পাসওয়ার্ড বা রিকভারি কি-এর কোনো কপি সংরক্ষণ করি না এবং কোনো পরিস্থিতিতেই আপনার এনক্রিপ্টেড তথ্য পড়তে বা পুনরুদ্ধার করতে পারি না।</string>
+    <string name="privacy_sec_collect_title">২. আমরা যে তথ্য কখনোই সংগ্রহ করি না</string>
+    <string name="privacy_sec_collect_body">আমরা কখনোই আপনার ব্যক্তিগত পাসওয়ার্ড, ইউজারনেম, নোট, ওয়েবসাইট ঠিকানা, ডিভাইস আইডি, আইপি ঠিকানা, অবস্থান বা ব্যবহারের ধরন সংগ্রহ, সংরক্ষণ বা বিক্রি করি না।</string>
+    <string name="privacy_sec_storage_title">৩. অন-ডিভাইস এনক্রিপশন ও স্টোরেজ</string>
+    <string name="privacy_sec_storage_body">আপনার সমস্ত ভল্ট এন্ট্রি ও সেটিংস ডিভাইসেই AES-256-GCM দ্বারা এনক্রিপ্ট হয়ে অ্যান্ড্রয়েডের অ্যাপ-আইসোলেটেড সুরক্ষিত মেমোরিতে জমা হয়। পিন ও বায়োমেট্রিকের ক্রিপ্টোগ্রাফিক কি-সমূহ অ্যান্ড্রয়েড কিস্টোরে (TEE/StrongBox) হার্ডওয়্যার-লকড থাকে এবং ভল্ট লক হলেই মেমোরি থেকে মুছে ফেলা হয়।</string>
+    <string name="privacy_sec_cloud_title">৪. ঐচ্ছিক গুগল ড্রাইভ সিঙ্ক্রোনাইজেশন</string>
+    <string name="privacy_sec_cloud_body">গুগল অ্যাকাউন্ট সংযুক্ত করা সম্পূর্ণ ঐচ্ছিক। এটি চালু করলে এনক্রিপ্টেড ভল্ট ফাইল কেবল আপনার ব্যক্তিগত গুগল ড্রাইভের গোপন অ্যাপ্লিকেশন ডাটা ফোল্ডারে (appDataFolder) জমা হয়, যা অন্য কোনো অ্যাপ দেখতে পায় না। গুগল ড্রাইভে কেবল এনক্রিপ্টেড সাইফারটেক্সট আপলোড হয়, ফলে গুগলও আপনার পাসওয়ার্ড পড়তে পারে না।</string>
+    <string name="privacy_sec_bio_title">৫. বায়োমেট্রিক ও পিন হার্ডওয়্যার ডেটা</string>
+    <string name="privacy_sec_bio_body">সিকিউর ভল্ট কেবল ক্লাস-৩ স্ট্রং (Class 3 Strong) বায়োমেট্রিক অথেনটিকেটর সমর্থন করে। আপনার আঙুলের ছাপ বা মুখের বায়োমেট্রিক তথ্য কখনোই ডিভাইসের সিকিউর হার্ডওয়্যার এনক্লেভের বাইরে যায় না এবং অ্যাপটি তা সংরক্ষণ করে না।</string>
+    <string name="privacy_sec_hygiene_title">৬. ক্লিপবোর্ড ও স্ক্রিন সুরক্ষা</string>
+    <string name="privacy_sec_hygiene_body">তথ্য ফাঁস রোধ করতে পাসওয়ার্ড বা ইউজারনেম কপি করার ৩০ সেকেন্ডের মধ্যে ক্লিপবোর্ড স্বয়ংক্রিয়ভাবে মুছে যায়, নির্দিষ্ট সময় নিষ্ক্রিয় থাকলে অ্যাপ অটো-লক হয় এবং রিলিজ সংস্করণে FLAG_SECURE দ্বারা স্ক্রিনশট ও স্ক্রিন-রেকর্ডিং প্রতিরোধ করা হয়।</string>
+    <string name="privacy_sec_trackers_title">৭. বিজ্ঞাপন, ট্র্যাকার ও টেলিমেট্রি মুক্ত</string>
+    <string name="privacy_sec_trackers_body">এই অ্যাপে কোনো বিজ্ঞাপন SDK, ব্যবহারকারী পর্যবেক্ষণকারী ট্র্যাকার, গুগল অ্যানালিটিক্স বা গোপন ব্যাকগ্রাউন্ড নেটওয়ার্ক কল নেই। কেবল আপনার নির্দেশে গুগল ড্রাইভ সিঙ্ক ও অফিসিয়াল আপডেট চেকের সময় নেটওয়ার্ক ব্যবহৃত হয়।</string>
+    <string name="privacy_sec_rights_title">৮. ডেটা পোর্টেবিলিটি ও স্থায়ী অপসারণ</string>
+    <string name="privacy_sec_rights_body">আপনার ডেটার ওপর সবসময় পূর্ণ নিয়ন্ত্রণ রয়েছে। আপনি যেকোনো সময় এনক্রিপ্টেড JSON ব্যাকআপ এক্সপোর্ট করতে পারেন, সেটিংস থেকে ক্লাউড কপি চিরতরে মুছে ফেলতে পারেন অথবা অ্যাপ আনইনস্টল করে সব লোকাল তথ্য মুছে দিতে পারেন।</string>
+
+    <!-- Terms of Service Section -->
+    <string name="terms_title">ব্যবহারের শর্তাবলী</string>
+    <string name="terms_subtitle">সিকিউর ভল্টের নিরাপদ ব্যবহার, ব্যবহারকারীর দায়িত্ব এবং ক্রিপ্টোগ্রাফিক নীতিমালা সংক্রান্ত সুস্পষ্ট শর্তাবলী।</string>
+    <string name="terms_effective_date">কার্যকর তারিখ: ডিসেম্বর ২০২৬ • আইনি চুক্তিনামা</string>
+    <string name="terms_sec_1_title">১. শর্তাবলী গ্রহণ</string>
+    <string name="terms_sec_1_body">সিকিউর ভল্ট ইনস্টল বা ব্যবহার করার মাধ্যমে আপনি এই শর্তাবলীতে সম্মতি প্রদান করছেন। আপনি যদি কোনো শর্তের সাথে একমত না হন, তবে অনুগ্রহ করে অ্যাপটি ব্যবহার করা থেকে বিরত থাকুন এবং ডিভাইস থেকে অপসারণ করুন।</string>
+    <string name="terms_sec_2_title">২. মাস্টার পাসওয়ার্ড ও রিকভারি কি-এর দায়িত্ব</string>
+    <string name="terms_sec_2_body">কঠোর জিরো-নলেজ এনক্রিপশনের কারণে আপনার মাস্টার পাসওয়ার্ড মনে রাখা এবং ৩২-বাইটের জরুরী রিকভারি কি নিরাপদে সংরক্ষণ করার সম্পূর্ণ দায়িত্ব একান্তই আপনার। উভয়টি হারিয়ে গেলে ডেভেলপার বা কোনো সাপোর্ট টিম দ্বারা ভল্টের ডেটা পুনরুদ্ধার করা গাণিতিকভাবে অসম্ভব।</string>
+    <string name="terms_sec_3_title">৩. অনুমোদিত ব্যবহার ও লাইসেন্স</string>
+    <string name="terms_sec_3_body">বৈধ ব্যক্তিগত বা পেশাদার তথ্য সংরক্ষণের জন্য আপনাকে সিকিউর ভল্ট ব্যবহারের ব্যক্তিগত লাইসেন্স প্রদান করা হয়েছে। নিরাপত্তা মডিউল বিকৃত করা, ভুয়া সংস্করণ ছড়িয়ে দেওয়া বা বেআইনি কাজে অ্যাপটি ব্যবহার করা কঠোরভাবে নিষিদ্ধ।</string>
+    <string name="terms_sec_4_title">৪. ডিভাইস নিরাপত্তা ও বায়োমেট্রিক সীমাবদ্ধতা</string>
+    <string name="terms_sec_4_body">যদিও অ্যাপটি সর্বোচ্চ মানের ক্রিপ্টোগ্রাফি ব্যবহার করে, তবুও সার্বিক নিরাপত্তা আপনার ফোনের অবস্থার ওপর নির্ভর করে। রুট করা (Rooted) ডিভাইস, দুর্বল মাস্টার পাসওয়ার্ড বা অন্য কারও সাথে ৬-সংখ্যার পিন শেয়ার করলে নিরাপত্তা ঝুঁকি তৈরি হতে পারে।</string>
+    <string name="terms_sec_5_title">৫. গুগল ড্রাইভ সিঙ্ক ও তৃতীয় পক্ষের সেবা</string>
+    <string name="terms_sec_5_body">ক্লাউড সিঙ্ক আপনার ব্যক্তিগত গুগল অ্যাকাউন্ট এবং গুগল ড্রাইভ সেবার ওপর নির্ভরশীল। মনে রাখবেন, অ্যাপ আনইনস্টল করলে বা দীর্ঘদিন ব্যবহার না করলে গুগল ড্রাইভের appDataFolder থেকে ব্যাকআপ মুছে যেতে পারে। তাই সর্বদা একটি অফলাইন রিকভারি কি ও এনক্রিপ্টেড ব্যাকআপ আলাদাভাবে সংরক্ষণ করুন।</string>
+    <string name="terms_sec_6_title">৬. বাধ্যতামূলক নিরাপত্তা আপডেট</string>
+    <string name="terms_sec_6_body">নতুন নিরাপত্তা ঝুঁকি মোকাবেলা বা গুরুতর বাগ সমাধানের জন্য কিছু আপডেট বাধ্যতামূলক হিসেবে প্রকাশিত হতে পারে। ব্যবহারকারীদের সুরক্ষার স্বার্থে এমন আপডেট সম্পন্ন না করা পর্যন্ত অ্যাপ ব্যবহার সীমাবদ্ধ থাকতে পারে।</string>
+    <string name="terms_sec_7_title">৭. ওয়ারেন্টি ও দায়বদ্ধতার সীমাবদ্ধতা</string>
+    <string name="terms_sec_7_body">সিকিউর ভল্ট কোনো প্রকার প্রত্যক্ষ বা পরোক্ষ ওয়ারেন্টি ছাড়াই \"যেমন আছে\" (AS IS) ভিত্তিতে সরবরাহ করা হয়েছে। পাসওয়ার্ড ভুলে যাওয়া, ডিভাইসের হার্ডওয়্যার নষ্ট হওয়া বা তৃতীয় পক্ষের ক্লাউড সমস্যার কারণে সৃষ্ট কোনো ক্ষতির জন্য ডেভেলপার (H.M. Ibrahim Toha Sarkar) দায়ী থাকবেন না।</string>
+    <string name="terms_sec_8_title">৮. শর্তাবলী পরিবর্তন ও যোগাযোগ</string>
+    <string name="terms_sec_8_body">নিরাপত্তা উন্নয়নের সাথে সাথে এই শর্তাবলী সময়ে সময়ে হালনাগাদ হতে পারে। যেকোনো প্রশ্ন বা নিরাপত্তা সংক্রান্ত তথ্যের জন্য \"সিকিউর ভল্ট সম্পর্কে\" স্ক্রিনে প্রদত্ত যোগাযোগ মাধ্যম ব্যবহার করুন।</string>
+
+    <!-- FAQ & Help Section -->
+    <string name="faq_title">সহায়তা ও প্রশ্নোত্তর (FAQ)</string>
+    <string name="faq_subtitle">এনক্রিপশন, পিন ও বায়োমেট্রিক আনলক, রিকভারি, ক্লাউড সিঙ্ক এবং নিরাপত্তা সংক্রান্ত বিস্তারিত প্রশ্নোত্তর।</string>
+    <string name="faq_q1">১. আমি যদি মাস্টার পাসওয়ার্ড ভুলে যাই তবে কি করব?</string>
+    <string name="faq_a1">জিরো-নলেজ আর্কিটেকচারের কারণে আপনার মাস্টার পাসওয়ার্ড আমাদের কাছে বা কোনো সার্ভারে থাকে না। ভুলে গেলে কেবল প্রথম সেটআপের সময় সংরক্ষণ করা ৩২-বাইটের জরুরী রিকভারি কি ব্যবহার করে নতুন মাস্টার পাসওয়ার্ড সেট করতে পারবেন। উভয়টি হারালে ডেটা পুনরুদ্ধার করা অসম্ভব।</string>
+    <string name="faq_q2">২. বায়োমেট্রিক আনলক সঠিকভাবে কিভাবে চালু করব?</string>
+    <string name="faq_a2">প্রথমে নিশ্চিত করুন আপনার ফোনের সিস্টেম সেটিংসে ফিঙ্গারপ্রিন্ট বা শক্তিশালী ফেস আনলক যুক্ত আছে। এরপর সিকিউর ভল্টের সেটিংসে গিয়ে প্রথমে একটি ৬-সংখ্যার পিন সেট করুন (বায়োমেট্রিক সুরক্ষিতভাবে পিন-কি আনলক করে)। পিন চালু হলে \"বায়োমেট্রিক দিয়ে আনলক করুন\" সুইচ অন করে ফিঙ্গারপ্রিন্ট যাচাই করুন।</string>
+    <string name="faq_q3">৩. অ্যাপ বন্ধ করে পুনরায় খুললে কেন মাস্টার পাসওয়ার্ড চায়?</string>
+    <string name="faq_a3">সর্বোচ্চ নিরাপত্তার স্বার্থে পিন ও বায়োমেট্রিক কেবল দ্রুত সেশন আনলকের জন্য ব্যবহৃত হয়। প্রতিবার অ্যাপ সম্পূর্ণ বন্ধ করে চালু করলে (কোল্ড স্টার্ট), শেষ মাস্টার আনলকের ৭ দিন পর, মাস্টার পাসওয়ার্ড পরিবর্তন করলে অথবা ১০ বার ভুল পিন দিলে মাস্টার পাসওয়ার্ড বাধ্যতামূলক।</string>
+    <string name="faq_q4">৪. ৬-সংখ্যার পিন এবং লকআউট সুরক্ষা কিভাবে কাজ করে?</string>
+    <string name="faq_a4">পিন কোডটি PBKDF2 (৩,১০,০০০ পুনরাবৃত্তি) ও অ্যান্ড্রয়েড কিস্টোর হার্ডওয়্যার-সুরক্ষিত কি দ্বারা মোড়ানো থাকে। ৫ বার ভুল পিন দিলে ৩০ সেকেন্ড থেকে ক্রমবর্ধনশীল লকআউট (৩০সে, ৬০সে… ১৫ মি.) শুরু হয় এবং ১০ বার ভুল দিলে পিন স্থায়ীভাবে নিষ্ক্রিয় হয়।</string>
+    <string name="faq_q5">৫. গুগল বা হ্যাকার কি আমার ড্রাইভ ব্যাকআপ পড়তে পারবে?</string>
+    <string name="faq_a5">না। ফোন থেকে আপলোড হওয়ার আগেই সম্পূর্ণ ভল্ট AES-256-GCM দ্বারা এনক্রিপ্ট হয়। গুগল ড্রাইভের গোপন appDataFolder-এ কেবল এলোমেলো সাইফারটেক্সট জমা থাকে যা আপনার মাস্টার পাসওয়ার্ড বা রিকভারি কি ছাড়া ডিক্রিপ্ট করা অসম্ভব।</string>
+    <string name="faq_q6">৬. অফলাইন মোড ও একাধিক ডিভাইসে কনফ্লিক্ট মার্জ কিভাবে কাজ করে?</string>
+    <string name="faq_a6">অ্যাপটি সম্পূর্ণ অফলাইন-ফার্স্ট। ইন্টারনেট ছাড়াই পাসওয়ার্ড যোগ, পরিবর্তন বা মুছতে পারবেন। নেটওয়ার্ক ফিরে এলে WorkManager স্বয়ংক্রিয়ভাবে গুগল ড্রাইভের সাথে সিঙ্ক করে এবং প্রতিটি এন্ট্রির সময়কাল অনুযায়ী উভয় ডিভাইসের নতুন আপডেট নিরাপদে মার্জ করে।</string>
+    <string name="faq_q7">৭. নতুন ফোনে পাসওয়ার্ডগুলো কিভাবে স্থানান্তর করব?</string>
+    <string name="faq_a7">উপায় ১ (ক্লাউড): নতুন ফোনে অ্যাপ ইনস্টল করে একই গুগল অ্যাকাউন্টে সাইন ইন করুন এবং মাস্টার পাসওয়ার্ড দিয়ে ড্রাইভ থেকে সিঙ্ক করুন।\nউপায় ২ (অফলাইন): ব্যাকআপ ও রিস্টোর সেকশন থেকে পাসফ্রেজ দিয়ে এনক্রিপ্টেড JSON ফাইল এক্সপোর্ট করে নতুন ফোনে ইম্পোর্ট করুন।</string>
+    <string name="faq_q8">৮. পাসওয়ার্ড হেলথ (Password Health) কি পরীক্ষা করে?</string>
+    <string name="faq_a8">পাসওয়ার্ড হেলথ আপনার ফোনের ভেতরেই দুর্বল/ছোট পাসওয়ার্ড, একাধিক অ্যাকাউন্টে ব্যবহৃত একই পাসওয়ার্ড এবং ১৮০ দিনের বেশি পুরনো পাসওয়ার্ড শনাক্ত করে আপনাকে সতর্ক করে।</string>
+    <string name="faq_q9">৯. অটো-লক ও ক্লিপবোর্ড অটো-ওয়াইপ কিভাবে সুরক্ষা দেয়?</string>
+    <string name="faq_a9">সেটিংস থেকে ৩০ সেকেন্ড থেকে ৩০ মিনিট পর্যন্ত অটো-লক নির্ধারণ করা যায়; নিষ্ক্রিয় থাকলে ভল্ট লক হয়ে মেমোরি থেকে কি মুছে ফেলে। এছাড়া ইউজারনেম বা পাসওয়ার্ড কপি করার ৩০ সেকেন্ড পর ক্লিপবোর্ড স্বয়ংক্রিয়ভাবে পরিষ্কার হয়ে যায়।</string>
+    <string name="faq_q10">১০. কিছু আপডেট কেন বাধ্যতামূলক (Mandatory) হয়?</string>
+    <string name="faq_a10">গুরুত্বপূর্ণ ক্রিপ্টোগ্রাফিক নিরাপত্তা প্যাচ, বায়োমেট্রিক সামঞ্জস্যতা বা সিঙ্ক প্রোটোকল আপগ্রেডের ক্ষেত্রে ব্যবহারকারীদের পূর্ণ সুরক্ষা নিশ্চিত করতে আপডেট বাধ্যতামূলক করা হয়।</string>
+
+    <!-- App Update System Section -->
+    <string name="update_dialog_title">অ্যাপ আপডেট আবশ্যক</string>
+    <string name="update_forced_warning">একটি অত্যন্ত গুরুত্বপূর্ণ নতুন সংস্করণ উপলব্ধ রয়েছে। সিকিউর ভল্ট নিরাপদে ব্যবহার চালিয়ে যেতে আপনাকে এখনই সর্বশেষ সংস্করণে আপডেট করতে হবে।</string>
+    <string name="update_action_download">এখনই আপডেট করুন</string>
+    <string name="update_action_checking">আপডেট চেক করা হচ্ছে…</string>
+    <string name="update_check_button">আপডেট চেক করুন</string>
+    <string name="update_already_latest">আপনি সিকিউর ভল্টের সর্বশেষ সংস্করণ ব্যবহার করছেন।</string>
+    <string name="update_download_started">আপডেট ডাউনলোড শুরু হয়েছে। সম্পন্ন হলে ইনস্টল করুন।</string>
+    <string name="update_new_version_available">নতুন সংস্করণ উপলব্ধ</string>
+    <string name="update_version_badge">v%s উপলব্ধ</string>
+    <string name="update_download_completed">আপডেট ডাউনলোড ও যাচাই সম্পন্ন হয়েছে। ইনস্টল করতে ট্যাপ করুন।</string>
+    <string name="update_action_continue">ইনস্টল ও চালু করুন</string>
+    <string name="update_changelog_label">রিলিজ নোট ও নতুন সুবিধাসমূহ:</string>
+    <string name="update_changelog_points">• উন্নত জিরো-নলেজ ক্রিপ্টোগ্রাফি ইঞ্জিন\n• শক্তিশালী বায়োমেট্রিক ক্লাস ৩ নিরাপত্তা সংযোজন\n• দ্রুতগতির ক্লাউড সিঙ্ক ও কনফ্লিক্ট মার্জ\n• প্রিমিয়াম ইউআই ডিজাইন ও বাগ ফিক্স</string>
+</resources>
