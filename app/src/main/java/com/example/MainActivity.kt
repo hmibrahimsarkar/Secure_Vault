@@ -79,6 +79,7 @@ fun VaultApp(vaultViewModel: VaultViewModel, settingsViewModel: SettingsViewMode
     val updateManager = remember { com.example.update.AppUpdateManager.getInstance(context) }
     val isUpdateAvailable by updateManager.isUpdateAvailable.collectAsState()
     val latestVersionName by updateManager.latestVersionName.collectAsState()
+    val releaseNotes by updateManager.releaseNotes.collectAsState()
     val isMandatory by updateManager.isMandatory.collectAsState()
     val isDownloading by updateManager.isDownloading.collectAsState()
     val isDownloaded by updateManager.isDownloaded.collectAsState()
@@ -96,6 +97,7 @@ fun VaultApp(vaultViewModel: VaultViewModel, settingsViewModel: SettingsViewMode
             downloadProgress = downloadProgress,
             isMandatory = isMandatory,
             isDownloaded = isDownloaded,
+            releaseNotes = releaseNotes,
             onUpdateClick = {
                 updateManager.startUpdateDownload(context)
             },

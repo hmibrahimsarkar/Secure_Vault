@@ -3,7 +3,6 @@ package com.example.update
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.runTest
 import org.junit.Assert.*
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -24,23 +23,29 @@ class AppUpdateManagerTest {
     }
 
     @Test
-    fun testCheckForUpdates_triggersUpdateAvailable() {
-        val app = ApplicationProvider.getApplicationContext<Application>()
-        val manager = AppUpdateManager.getInstance(app)
+    fun testIsNewerVersion_semanticVersionComparison() {
+        // Newer version cases
+        assertTrue(AppUpdateManager.isNewerVersion("1.0.1", "1.0.0"))
+        assertTrue(AppUpdateManager.isNewerVersion("1.1.0", "1.0.5"))
+        assertTrue(AppUpdateManager.isNewerVersion("2.0.0", "1.9.9"))
+        assertTrue(AppUpdateManager.isNewerVersion("V1.0.1", "1.0.0"))
+        assertTrue(AppUpdateManager.isNewerVersion("v1.0.2", "v1.0.1"))
+        assertTrue(AppUpdateManager.isNewerVersion("V1.0.10", "1.0.9"))
 
-        var resultCalled = false
-        manager.checkForUpdates { available, version ->
-            resultCalled = true
-            assertTrue(available)
-            assertEquals("1.2.0", version)
-        }
+        // Equal version cases (Must NOT flag update)
+        assertFalse(AppUpdateManager.isNewerVersion("1.0.0", "1.0.0"))
+        assertFalse(AppUpdateManager.isNewerVersion("V1.0.0", "1.0.0"))
+        assertFalse(AppUpdateManager.isNewerVersion("v1.0.0", "1.0.0"))
+        assertFalse(AppUpdateManager.isNewerVersion("1.0.0", "V1.0.0"))
 
-        org.robolectric.shadows.ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
+        // Older version cases (Must NOT flag update)
+        assertFalse(AppUpdateManager.isNewerVersion("1.0.0", "1.0.1"))
+        assertFalse(AppUpdateManager.isNewerVersion("1.0.0", "2.0.0"))
+        assertFalse(AppUpdateManager.isNewerVersion("0.9.9", "1.0.0"))
 
-        assertTrue(resultCalled)
-        assertTrue(manager.isUpdateAvailable.value)
-        assertTrue(manager.isMandatory.value)
-        assertEquals("1.2.0", manager.latestVersionName.value)
+        // Malformed or empty cases
+        assertFalse(AppUpdateManager.isNewerVersion("", "1.0.0"))
+        assertFalse(AppUpdateManager.isNewerVersion("unknown", "1.0.0"))
     }
 
     @Test
@@ -48,9 +53,9 @@ class AppUpdateManagerTest {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val manager = AppUpdateManager.getInstance(app)
 
-        manager.checkForUpdates()
-        org.robolectric.shadows.ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
+        manager.setSimulatedUpdateForTesting(isAvailable = true, versionName = "1.2.0", isMandatory = true)
         assertTrue(manager.isMandatory.value)
+        assertTrue(manager.isUpdateAvailable.value)
 
         manager.dismissOptionalUpdate()
         // If mandatory, update cannot be dismissed until updated
@@ -62,8 +67,7 @@ class AppUpdateManagerTest {
         val app = ApplicationProvider.getApplicationContext<Application>()
         val manager = AppUpdateManager.getInstance(app)
 
-        manager.checkForUpdates()
-        org.robolectric.shadows.ShadowLooper.runUiThreadTasksIncludingDelayedTasks()
+        manager.setSimulatedUpdateForTesting(isAvailable = true, versionName = "1.2.0", isMandatory = true)
         assertTrue(manager.isUpdateAvailable.value)
 
         manager.completeUpdateAndDismiss()

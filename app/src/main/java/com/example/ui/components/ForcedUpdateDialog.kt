@@ -33,6 +33,7 @@ fun ForcedUpdateDialog(
     downloadProgress: Float,
     isMandatory: Boolean,
     isDownloaded: Boolean = false,
+    releaseNotes: String = "",
     onUpdateClick: () -> Unit,
     onInstallOrContinue: () -> Unit = {},
     onDismissRequest: () -> Unit,
@@ -137,7 +138,7 @@ fun ForcedUpdateDialog(
                         )
                         Spacer(modifier = Modifier.height(8.dp))
                         Text(
-                            text = stringResource(id = R.string.update_changelog_points),
+                            text = if (releaseNotes.isNotBlank()) releaseNotes else stringResource(id = R.string.update_changelog_points),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.9f)
                         )

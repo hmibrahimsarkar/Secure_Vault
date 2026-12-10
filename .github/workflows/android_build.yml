@@ -32,26 +32,45 @@ jobs:
       id: version
       run: |
         git fetch --tags --force || true
-        if [[ "${{ github.ref }}" == refs/tags/* ]]; then
-          VERSION=$(echo "${{ github.ref_name }}" | sed -E 's/^[vV]//')
-        else
-          LATEST_CLEAN=$(git tag -l '[vV][0-9]*.[0-9]*.[0-9]*' | sed -E 's/^[vV]//' | sort -t. -k1,1n -k2,2n -k3,3n | tail -n 1)
-          if [ -z "$LATEST_CLEAN" ]; then
-            VERSION="1.0.0"
-          else
-            IFS='.' read -r MAJOR MINOR PATCH <<< "$LATEST_CLEAN"
-            PATCH=$((PATCH + 1))
-            VERSION="${MAJOR}.${MINOR}.${PATCH}"
-          fi
+        
+        # 1. Fetch latest release tag from GitHub API
+        LATEST_TAG=""
+        API_RESPONSE=$(curl -s -H "Accept: application/vnd.github.v3+json" \
+          "https://api.github.com/repos/${{ github.repository }}/releases/latest" || true)
+        if [ -n "$API_RESPONSE" ]; then
+          LATEST_TAG=$(echo "$API_RESPONSE" | grep -o '"tag_name": *"[^"]*"' | head -n 1 | sed -E 's/"tag_name": *"//; s/"//')
         fi
 
+        # 2. Fallback to local git tags if API had no releases
+        if [ -z "$LATEST_TAG" ]; then
+          LATEST_TAG=$(git tag -l '[vV]*' | sort -V | tail -n 1)
+        fi
+
+        # 3. Determine new version
+        if [[ "${{ github.ref }}" == refs/tags/* ]]; then
+          VERSION=$(echo "${{ github.ref_name }}" | sed -E 's/^[vV]//')
+        elif [ -n "$LATEST_TAG" ]; then
+          CLEAN_TAG=$(echo "$LATEST_TAG" | sed -E 's/^[vV]//')
+          IFS='.' read -r MAJOR MINOR PATCH <<< "$CLEAN_TAG"
+          MAJOR=${MAJOR:-1}
+          MINOR=${MINOR:-0}
+          PATCH=${PATCH:-0}
+          PATCH=$((PATCH + 1))
+          VERSION="${MAJOR}.${MINOR}.${PATCH}"
+        else
+          VERSION="1.0.0"
+        fi
+
+        # 4. Monotonically increasing versionCode
         IFS='.' read -r V_MAJ V_MIN V_PAT <<< "$VERSION"
         V_MAJ=${V_MAJ:-1}
         V_MIN=${V_MIN:-0}
         V_PAT=${V_PAT:-0}
-        VERSION_CODE=$(( (V_MAJ - 1) * 10000 + V_MIN * 100 + V_PAT + 1 ))
-        if [ "$VERSION_CODE" -lt 1 ]; then
-          VERSION_CODE=1
+        CALC_CODE=$(( (V_MAJ - 1) * 10000 + V_MIN * 100 + V_PAT + 1 ))
+        RUN_CODE=${{ github.run_number }}
+        VERSION_CODE=$CALC_CODE
+        if [ "$RUN_CODE" -gt "$VERSION_CODE" ]; then
+          VERSION_CODE=$RUN_CODE
         fi
 
         echo "version=${VERSION}" >> $GITHUB_OUTPUT

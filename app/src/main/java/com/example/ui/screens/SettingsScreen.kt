@@ -886,14 +886,22 @@ fun SettingsScreen(
                         } else {
                             FilledTonalButton(
                                 onClick = {
-                                    updateManager.checkForUpdates(isManualCheck = true)
+                                    updateManager.checkForUpdates(isManualCheck = true) { hasUpdate, latestVer ->
+                                        scope.launch {
+                                            if (hasUpdate) {
+                                                snackbarHostState.showSnackbar("v$latestVer available!")
+                                            } else {
+                                                snackbarHostState.showSnackbar(context.getString(R.string.update_already_latest))
+                                            }
+                                        }
+                                    }
                                 },
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier
                                     .heightIn(min = 48.dp)
                                     .testTag("check_updates_button")
                             ) {
-                                Text(stringResource(id = R.string.update_action_download))
+                                Text(stringResource(id = R.string.update_check_button))
                             }
                         }
                     }
