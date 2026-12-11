@@ -103,6 +103,119 @@ fun AboutAppScreen(
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
                 // ==========================================
+                // Lead Developer Card (Photo, Name, Bio, Icon-Only Email & GitHub) - Placed at the top
+                // ==========================================
+                Text(
+                    text = stringResource(id = R.string.developer_section_title),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+
+                Card(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(24.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f)),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f))
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        Image(
+                            painter = painterResource(id = R.drawable.developer_avatar),
+                            contentDescription = stringResource(id = R.string.developer_name),
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(112.dp)
+                                .clip(CircleShape)
+                                .border(3.dp, MaterialTheme.colorScheme.primary, CircleShape)
+                        )
+
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = stringResource(id = R.string.developer_name),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                textAlign = TextAlign.Center,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.testTag("developer_name_text")
+                            )
+                            Spacer(modifier = Modifier.height(2.dp))
+                            Text(
+                                text = stringResource(id = R.string.developer_role),
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.primary,
+                                textAlign = TextAlign.Center
+                            )
+                        }
+
+                        Text(
+                            text = stringResource(id = R.string.developer_bio),
+                            style = MaterialTheme.typography.bodySmall,
+                            lineHeight = MaterialTheme.typography.bodyMedium.lineHeight,
+                            textAlign = TextAlign.Center,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.88f),
+                            modifier = Modifier.padding(horizontal = 4.dp)
+                        )
+
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+
+                        Text(
+                            text = stringResource(id = R.string.developer_contact_title),
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
+                        // Icon-only Contact Buttons (Email & GitHub only — no usernames shown)
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally),
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            FilledTonalIconButton(
+                                onClick = { openEmail("hmibrahimtoha@gmail.com") },
+                                modifier = Modifier
+                                    .size(56.dp)
+                                    .testTag("contact_email_icon_button"),
+                                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.primary
+                                )
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Email,
+                                    contentDescription = stringResource(id = R.string.contact_email_label),
+                                    modifier = Modifier.size(28.dp)
+                                )
+                            }
+
+                            FilledTonalIconButton(
+                                onClick = { openUrl("https://github.com/hmibrahimsarkar") },
+                                modifier = Modifier
+                                    .size(56.dp)
+                                    .testTag("contact_github_icon_button"),
+                                colors = IconButtonDefaults.filledTonalIconButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                                )
+                            ) {
+                                GitHubIcon(
+                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    contentDescription = stringResource(id = R.string.contact_github_label),
+                                    modifier = Modifier.size(28.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+
+                // ==========================================
                 // Hero Showcase Card
                 // ==========================================
                 Card(
@@ -288,119 +401,6 @@ fun AboutAppScreen(
                             lineHeight = MaterialTheme.typography.bodyMedium.lineHeight,
                             color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.9f)
                         )
-                    }
-                }
-
-                // ==========================================
-                // Lead Developer Card (Photo, Name, Bio, Icon-Only Email & GitHub)
-                // ==========================================
-                Text(
-                    text = stringResource(id = R.string.developer_section_title),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.primary
-                )
-
-                Card(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(24.dp),
-                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f)),
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.25f))
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        Image(
-                            painter = painterResource(id = R.drawable.developer_avatar),
-                            contentDescription = stringResource(id = R.string.developer_name),
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier
-                                .size(112.dp)
-                                .clip(CircleShape)
-                                .border(3.dp, MaterialTheme.colorScheme.primary, CircleShape)
-                        )
-
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(
-                                text = stringResource(id = R.string.developer_name),
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.testTag("developer_name_text")
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = stringResource(id = R.string.developer_role),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Medium,
-                                color = MaterialTheme.colorScheme.primary,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-
-                        Text(
-                            text = stringResource(id = R.string.developer_bio),
-                            style = MaterialTheme.typography.bodySmall,
-                            lineHeight = MaterialTheme.typography.bodyMedium.lineHeight,
-                            textAlign = TextAlign.Center,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.88f),
-                            modifier = Modifier.padding(horizontal = 4.dp)
-                        )
-
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-
-                        Text(
-                            text = stringResource(id = R.string.developer_contact_title),
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-
-                        // Icon-only Contact Buttons (Email & GitHub only — no usernames shown)
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(20.dp, Alignment.CenterHorizontally),
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            FilledTonalIconButton(
-                                onClick = { openEmail("hmibrahimtoha@gmail.com") },
-                                modifier = Modifier
-                                    .size(56.dp)
-                                    .testTag("contact_email_icon_button"),
-                                colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.primary
-                                )
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Default.Email,
-                                    contentDescription = stringResource(id = R.string.contact_email_label),
-                                    modifier = Modifier.size(28.dp)
-                                )
-                            }
-
-                            FilledTonalIconButton(
-                                onClick = { openUrl("https://github.com/hmibrahimsarkar") },
-                                modifier = Modifier
-                                    .size(56.dp)
-                                    .testTag("contact_github_icon_button"),
-                                colors = IconButtonDefaults.filledTonalIconButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                                )
-                            ) {
-                                GitHubIcon(
-                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    contentDescription = stringResource(id = R.string.contact_github_label),
-                                    modifier = Modifier.size(28.dp)
-                                )
-                            }
-                        }
                     }
                 }
 
