@@ -337,8 +337,8 @@
     <string name="faq_a10">Critical cryptographic patches, biometric compatibility fixes, or sync protocol upgrades may be released as mandatory updates to ensure every user remains protected against emerging security threats.</string>
 
     <!-- App Update System Section -->
-    <string name="update_dialog_title">App Update Required</string>
-    <string name="update_forced_warning">A critical update is available. You must update to the latest version to continue using Secure Vault safely.</string>
+    <string name="update_dialog_title">New Version Available</string>
+    <string name="update_forced_warning">Please update to the latest version to continue using Secure Vault.</string>
     <string name="update_action_download">Update Now</string>
     <string name="update_action_checking">Checking for updates…</string>
     <string name="update_check_button">Check for Updates</string>
@@ -347,7 +347,7 @@
     <string name="update_new_version_available">New Version Available</string>
     <string name="update_version_badge">v%s Available</string>
     <string name="update_download_completed">Update downloaded and verified. Tap to launch installer.</string>
-    <string name="update_action_continue">Install &amp; Continue</string>
+    <string name="update_action_continue">Install Update</string>
     <string name="update_changelog_label">Release Notes &amp; Improvements:</string>
     <string name="update_changelog_points">• Enhanced zero-knowledge crypto engine\n• Biometric Class 3 Strong unlock enhancements\n• Faster cloud sync &amp; conflict resolution\n• UI design polish &amp; security patches</string>
 </resources>

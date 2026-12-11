@@ -347,7 +347,7 @@
     <string name="update_new_version_available">নতুন সংস্করণ উপলব্ধ</string>
     <string name="update_version_badge">v%s উপলব্ধ</string>
     <string name="update_download_completed">আপডেট ডাউনলোড ও যাচাই সম্পন্ন হয়েছে। ইনস্টল করতে ট্যাপ করুন।</string>
-    <string name="update_action_continue">ইনস্টল ও চালু করুন</string>
+    <string name="update_action_continue">ইনস্টল করুন</string>
     <string name="update_changelog_label">রিলিজ নোট ও নতুন সুবিধাসমূহ:</string>
     <string name="update_changelog_points">• উন্নত জিরো-নলেজ ক্রিপ্টোগ্রাফি ইঞ্জিন\n• শক্তিশালী বায়োমেট্রিক ক্লাস ৩ নিরাপত্তা সংযোজন\n• দ্রুতগতির ক্লাউড সিঙ্ক ও কনফ্লিক্ট মার্জ\n• প্রিমিয়াম ইউআই ডিজাইন ও বাগ ফিক্স</string>
 </resources>
