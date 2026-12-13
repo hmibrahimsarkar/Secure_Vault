@@ -362,4 +362,22 @@
     <string name="update_action_continue">Install Update</string>
     <string name="update_changelog_label">Release Notes &amp; Improvements:</string>
     <string name="update_changelog_points">• Enhanced zero-knowledge crypto engine\n• Biometric Class 3 Strong unlock enhancements\n• Faster cloud sync &amp; conflict resolution\n• UI design polish &amp; security patches</string>
+
+    <!-- Redesigned Settings Section Strings -->
+    <string name="settings_section_preferences">Preferences &amp; Appearance</string>
+    <string name="settings_section_security">Security</string>
+    <string name="settings_section_cloud_sync">Cloud Sync</string>
+    <string name="settings_section_about">About &amp; Support</string>
+    <string name="settings_section_danger">Danger Zone</string>
+    <string name="autolock_sheet_title">Auto-lock Timeout</string>
+    <string name="snackbar_language_changed">Language changed</string>
+    <string name="snackbar_theme_changed">Theme updated</string>
+    <string name="snackbar_autolock_changed">Auto-lock timeout updated</string>
+    <string name="snackbar_wifi_only_enabled">Wi-Fi only sync enabled</string>
+    <string name="snackbar_wifi_only_disabled">Mobile data sync allowed</string>
+    <string name="confirm_sign_out_title">Sign Out?</string>
+    <string name="confirm_sign_out_message">Are you sure you want to sign out of your Google account? Cloud sync will be paused until you sign in again.</string>
+    <string name="google_account_title">Google Account</string>
+    <string name="lang_bn_label">বাংলা</string>
+    <string name="lang_en_label">English</string>
 </resources>

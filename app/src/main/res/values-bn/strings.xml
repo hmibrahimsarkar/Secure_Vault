@@ -362,4 +362,22 @@
     <string name="update_action_continue">ইনস্টল করুন</string>
     <string name="update_changelog_label">রিলিজ নোট ও নতুন সুবিধাসমূহ:</string>
     <string name="update_changelog_points">• উন্নত জিরো-নলেজ ক্রিপ্টোগ্রাফি ইঞ্জিন\n• শক্তিশালী বায়োমেট্রিক ক্লাস ৩ নিরাপত্তা সংযোজন\n• দ্রুতগতির ক্লাউড সিঙ্ক ও কনফ্লিক্ট মার্জ\n• প্রিমিয়াম ইউআই ডিজাইন ও বাগ ফিক্স</string>
+
+    <!-- Redesigned Settings Section Strings -->
+    <string name="settings_section_preferences">পছন্দ ও রূপরেখা</string>
+    <string name="settings_section_security">নিরাপত্তা</string>
+    <string name="settings_section_cloud_sync">ক্লাউড সিঙ্ক</string>
+    <string name="settings_section_about">অ্যাপ সম্পর্কে ও সহায়তা</string>
+    <string name="settings_section_danger">বিপদজনক অঞ্চল</string>
+    <string name="autolock_sheet_title">অটো-লক সময়সীমা</string>
+    <string name="snackbar_language_changed">ভাষা পরিবর্তন হয়েছে</string>
+    <string name="snackbar_theme_changed">থিম পরিবর্তন হয়েছে</string>
+    <string name="snackbar_autolock_changed">অটো-লক সময়সীমা আপডেট হয়েছে</string>
+    <string name="snackbar_wifi_only_enabled">শুধুমাত্র ওয়াই-ফাই সিঙ্ক চালু হয়েছে</string>
+    <string name="snackbar_wifi_only_disabled">মোবাইল ডেটা সিঙ্ক অনুমতি দেওয়া হয়েছে</string>
+    <string name="confirm_sign_out_title">সাইন আউট করবেন?</string>
+    <string name="confirm_sign_out_message">আপনি কি গুগল অ্যাকাউন্ট থেকে সাইন আউট করতে চান? পুনরায় সাইন ইন না করা পর্যন্ত ক্লাউড সিঙ্ক স্থগিত থাকবে।</string>
+    <string name="google_account_title">গুগল অ্যাকাউন্ট</string>
+    <string name="lang_bn_label">বাংলা</string>
+    <string name="lang_en_label">English</string>
 </resources>

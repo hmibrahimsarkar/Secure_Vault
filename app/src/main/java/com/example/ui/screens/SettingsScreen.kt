@@ -4,20 +4,17 @@ import android.content.Intent
 import android.os.Build
 import android.provider.Settings
 import androidx.biometric.BiometricManager
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -28,8 +25,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
 import com.example.R
 import com.example.cloud.SyncResult
 import com.example.data.VaultSettings
@@ -38,12 +35,13 @@ import com.example.security.RecoveryManager
 import com.example.security.findActivity
 import com.example.security.findFragmentActivity
 import com.example.ui.components.ConfirmDialog
-import com.example.ui.components.SyncStatusBadge
+import com.example.ui.components.settings.*
+import com.example.update.AppUpdateManager
 import com.example.viewmodel.SettingsViewModel
 import com.example.viewmodel.VaultViewModel
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     vaultSettings: VaultSettings,
@@ -65,11 +63,12 @@ fun SettingsScreen(
     val isCloudConnected by vaultViewModel.isCloudConnected.collectAsState()
     val syncStatus by vaultViewModel.syncStatus.collectAsState()
 
-    // Always read live PIN configuration status synced with vaultSettings
     var pinRefreshTick by remember { mutableIntStateOf(0) }
     val hasPinConfigured = remember(vaultSettings, pinRefreshTick) {
         vaultViewModel.isPinConfigured()
     }
+
+    var showAutoLockSheet by remember { mutableStateOf(false) }
 
     // Dialog states
     var showPasswordDialog by remember { mutableStateOf(false) }
@@ -78,7 +77,6 @@ fun SettingsScreen(
     var confirmPass by remember { mutableStateOf("") }
     var passwordError by remember { mutableStateOf<String?>(null) }
 
-    // PIN dialog states
     var showPinMasterVerifyDialog by remember { mutableStateOf(false) }
     var showPinSetupDialog by remember { mutableStateOf(false) }
     var isChangingPin by remember { mutableStateOf(false) }
@@ -92,7 +90,6 @@ fun SettingsScreen(
     var disablePinMasterPass by remember { mutableStateOf("") }
     var disablePinError by remember { mutableStateOf<String?>(null) }
 
-    // Recovery key dialog states
     var showRegenerateRecoveryConfirmDialog by remember { mutableStateOf(false) }
     var showRegenerateRecoveryMasterPassDialog by remember { mutableStateOf(false) }
     var regenMasterPass by remember { mutableStateOf("") }
@@ -100,328 +97,203 @@ fun SettingsScreen(
     var newlyGeneratedRecoveryKeyBytes by remember { mutableStateOf<ByteArray?>(null) }
     var showNewRecoveryKeyDialog by remember { mutableStateOf(false) }
 
-    // Cloud dialog states
+    var showSignOutConfirmDialog by remember { mutableStateOf(false) }
     var showDeleteCloudConfirmDialog by remember { mutableStateOf(false) }
+
+    val updateManager = remember { AppUpdateManager.getInstance(context) }
+    val isCheckingUpdate by updateManager.isChecking.collectAsState()
 
     Scaffold(
         modifier = Modifier.testTag("settings_screen"),
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(id = R.string.settings_title),
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold
-                    )
-                },
-                actions = {
-                    SyncStatusBadge(
-                        syncStatus = syncStatus,
-                        modifier = Modifier.padding(end = 12.dp)
-                    )
-                }
-            )
-        },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        contentWindowInsets = WindowInsets.safeDrawing
     ) { innerPadding ->
-        Box(
+        LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
-            contentAlignment = Alignment.TopCenter
+                .padding(innerPadding)
+                .testTag("settings_lazy_column"),
+            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Column(
-                modifier = Modifier
-                    .widthIn(max = 640.dp)
-                    .fillMaxWidth()
-                    .padding(horizontal = 16.dp, vertical = 12.dp)
-                    .verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(14.dp)
-            ) {
-                // ==========================================
-                // Section 1: Google Account & Cloud Sync
-                // ==========================================
-                SettingsSectionHeader(
-                    icon = Icons.Default.CloudSync,
-                    title = stringResource(id = R.string.google_account_section_title)
-                )
-
-                SettingsCardContainer {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            SettingsIconBadge(
-                                icon = if (isCloudConnected) Icons.Default.CloudDone else Icons.Default.CloudOff,
-                                tint = if (isCloudConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Spacer(modifier = Modifier.width(14.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = stringResource(id = R.string.sync_title),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Text(
-                                    text = if (isCloudConnected) {
-                                        stringResource(id = R.string.google_account_status_connected)
-                                    } else {
-                                        stringResource(id = R.string.google_account_status_disconnected)
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (isCloudConnected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
-                                )
-                            }
-                        }
-
-                        // Account Action Buttons
-                        if (!isCloudConnected) {
-                            Button(
-                                onClick = {
-                                    val activity = context.findActivity()
-                                    if (activity != null) {
-                                        vaultViewModel.signInGoogle(activity) { success, _ ->
-                                            scope.launch {
-                                                if (success) {
-                                                    snackbarHostState.showSnackbar(context.getString(R.string.google_sign_in_success))
-                                                } else {
-                                                    snackbarHostState.showSnackbar(context.getString(R.string.google_sign_in_failed))
-                                                }
-                                            }
-                                        }
-                                    }
-                                },
-                                shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .heightIn(min = 48.dp)
-                                    .testTag("google_sign_in_button")
-                            ) {
-                                Icon(
-                                    Icons.Default.AccountCircle,
-                                    contentDescription = stringResource(id = R.string.google_sign_in)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(stringResource(id = R.string.google_sign_in))
-                            }
-                        } else {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                OutlinedButton(
-                                    onClick = {
-                                        val activity = context.findActivity()
-                                        if (activity != null) {
-                                            vaultViewModel.signOutGoogle(activity) { success ->
-                                                scope.launch {
-                                                    if (success) {
-                                                        snackbarHostState.showSnackbar(context.getString(R.string.google_sign_out_success))
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    },
-                                    shape = RoundedCornerShape(12.dp),
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .heightIn(min = 48.dp)
-                                        .testTag("google_sign_out_button")
-                                ) {
-                                    Text(
-                                        text = stringResource(id = R.string.google_sign_out),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-
-                                Button(
-                                    onClick = { showDeleteCloudConfirmDialog = true },
-                                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                                    shape = RoundedCornerShape(12.dp),
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .heightIn(min = 48.dp)
-                                        .testTag("delete_cloud_copy_button")
-                                ) {
-                                    Icon(
-                                        Icons.Default.DeleteForever,
-                                        contentDescription = stringResource(id = R.string.delete_cloud_copy),
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text(
-                                        text = stringResource(id = R.string.delete_cloud_copy),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-                        }
-
-                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
-
-                        // Sync on/off toggle
-                        SettingsToggleRow(
-                            title = stringResource(id = R.string.sync_enabled_title),
-                            subtitle = stringResource(id = R.string.sync_enabled_desc),
-                            checked = vaultSettings.syncEnabled,
-                            onCheckedChange = { isChecked ->
-                                vaultViewModel.updateSettings(vaultSettings.copy(syncEnabled = isChecked))
-                                scope.launch {
-                                    val msg = if (isChecked) {
-                                        context.getString(R.string.sync_enabled_success)
-                                    } else {
-                                        context.getString(R.string.sync_disabled_success)
-                                    }
-                                    snackbarHostState.showSnackbar(msg)
-                                }
-                            },
-                            testTag = "sync_enabled_switch"
-                        )
-
-                        // Wi-Fi only toggle
-                        SettingsToggleRow(
-                            title = stringResource(id = R.string.sync_wifi_only),
-                            subtitle = stringResource(id = R.string.sync_wifi_only_desc),
-                            checked = vaultSettings.syncWifiOnly,
-                            onCheckedChange = { isChecked ->
-                                vaultViewModel.updateSettings(vaultSettings.copy(syncWifiOnly = isChecked))
-                                scope.launch {
-                                    snackbarHostState.showSnackbar(
-                                        if (isChecked) "Wi-Fi only sync enabled" else "Mobile data sync allowed"
-                                    )
-                                }
-                            },
-                            testTag = "sync_wifi_switch"
-                        )
-
-                        // Sync Now Button
-                        FilledTonalButton(
-                            onClick = {
-                                if (!isCloudConnected) {
+            // 1. Header (Height 56dp)
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(56.dp)
+                        .testTag("settings_header"),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = stringResource(id = R.string.settings_title),
+                        style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    SyncStatusChip(
+                        syncStatus = syncStatus,
+                        onClick = {
+                            if (isCloudConnected) {
+                                val token = vaultViewModel.getSavedAccessToken() ?: ""
+                                vaultViewModel.triggerSync(token) { result ->
                                     scope.launch {
-                                        snackbarHostState.showSnackbar(context.getString(R.string.sync_requires_signin))
-                                    }
-                                } else {
-                                    val token = vaultViewModel.getSavedAccessToken() ?: ""
-                                    vaultViewModel.triggerSync(token) { result ->
-                                        scope.launch {
-                                            when (result) {
-                                                is SyncResult.Success -> {
-                                                    snackbarHostState.showSnackbar(context.getString(R.string.sync_triggered_success))
-                                                }
-                                                is SyncResult.NoChange -> {
-                                                    snackbarHostState.showSnackbar(context.getString(R.string.sync_status_synced))
-                                                }
-                                                is SyncResult.Error -> {
-                                                    val errMsg = if (currentLang == "bn") result.error.messageBn else result.error.messageEn
-                                                    snackbarHostState.showSnackbar(
-                                                        context.getString(R.string.sync_triggered_failed, errMsg)
-                                                    )
-                                                }
+                                        when (result) {
+                                            is SyncResult.Success -> snackbarHostState.showSnackbar(context.getString(R.string.sync_triggered_success))
+                                            is SyncResult.NoChange -> snackbarHostState.showSnackbar(context.getString(R.string.sync_status_synced))
+                                            is SyncResult.Error -> {
+                                                val errMsg = if (currentLang == "bn") result.error.messageBn else result.error.messageEn
+                                                snackbarHostState.showSnackbar(context.getString(R.string.sync_triggered_failed, errMsg))
                                             }
                                         }
                                     }
                                 }
-                            },
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .testTag("sync_now_button")
-                        ) {
-                            Icon(
-                                Icons.Default.Sync,
-                                contentDescription = stringResource(id = R.string.sync_now)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(stringResource(id = R.string.sync_now))
-                        }
-                    }
-                }
-
-                // ==========================================
-                // Section 2: Security & Credentials
-                // ==========================================
-                Spacer(modifier = Modifier.height(2.dp))
-                SettingsSectionHeader(
-                    icon = Icons.Default.Shield,
-                    title = stringResource(id = R.string.security_section_title)
-                )
-
-                // Master Password Card
-                SettingsCardContainer {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        SettingsIconBadge(icon = Icons.Default.VpnKey)
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(id = R.string.change_master_password),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                text = stringResource(id = R.string.change_master_password_desc),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
-                            )
-                        }
-                        FilledTonalButton(
-                            onClick = { showPasswordDialog = true },
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier
-                                .heightIn(min = 48.dp)
-                                .testTag("change_password_button")
-                        ) {
-                            Text(stringResource(id = R.string.action_change))
-                        }
-                    }
-                }
-
-                // 6-Digit PIN Card
-                SettingsCardContainer {
-                    Column(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            SettingsIconBadge(icon = Icons.Default.Pin)
-                            Spacer(modifier = Modifier.width(14.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = stringResource(id = R.string.pin_section_title),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                                Text(
-                                    text = if (hasPinConfigured) {
-                                        stringResource(id = R.string.pin_status_enabled)
-                                    } else {
-                                        stringResource(id = R.string.pin_status_disabled)
-                                    },
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = if (hasPinConfigured) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
-                                )
                             }
-                            StatusPillBadge(active = hasPinConfigured)
                         }
+                    )
+                }
+            }
 
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            if (!hasPinConfigured) {
+            // 2. Section: Preferences & Appearance
+            item {
+                SettingsSectionHeader(title = stringResource(id = R.string.settings_section_preferences))
+            }
+
+            // 3. Card: Language (Segmented control)
+            item {
+                SettingsCard {
+                    SettingsRow(
+                        icon = Icons.Default.Language,
+                        title = stringResource(id = R.string.language_setting)
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    SegmentedOptionRow(
+                        options = listOf(
+                            stringResource(id = R.string.lang_bn_label) to "bn",
+                            stringResource(id = R.string.lang_en_label) to "en"
+                        ),
+                        selected = currentLang,
+                        onSelect = { lang ->
+                            if (lang != currentLang) {
+                                settingsViewModel.setLanguage(lang)
+                                scope.launch {
+                                    snackbarHostState.showSnackbar(context.getString(R.string.snackbar_language_changed))
+                                }
+                            }
+                        },
+                        modifier = Modifier.testTag("language_segmented_control")
+                    )
+                }
+            }
+
+            // 4. Card: Theme (Segmented control)
+            item {
+                SettingsCard {
+                    SettingsRow(
+                        icon = Icons.Default.Palette,
+                        title = stringResource(id = R.string.theme_setting)
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    SegmentedOptionRow(
+                        options = listOf(
+                            stringResource(id = R.string.theme_system) to "system",
+                            stringResource(id = R.string.theme_light) to "light",
+                            stringResource(id = R.string.theme_dark) to "dark"
+                        ),
+                        selected = currentTheme,
+                        onSelect = { theme ->
+                            if (theme != currentTheme) {
+                                settingsViewModel.setTheme(theme)
+                                scope.launch {
+                                    snackbarHostState.showSnackbar(context.getString(R.string.snackbar_theme_changed))
+                                }
+                            }
+                        },
+                        modifier = Modifier.testTag("theme_segmented_control")
+                    )
+                }
+            }
+
+            // 5. Card: Auto-lock Timeout
+            item {
+                val autoLockLabelRes = when (vaultSettings.autoLockSeconds) {
+                    30 -> R.string.autolock_30_sec
+                    60 -> R.string.autolock_1_min
+                    120 -> R.string.autolock_2_min
+                    300 -> R.string.autolock_5_min
+                    600 -> R.string.autolock_10_min
+                    900 -> R.string.autolock_15_min
+                    1800 -> R.string.autolock_30_min
+                    else -> R.string.autolock_never
+                }
+                SettingsCard {
+                    SettingsRow(
+                        icon = Icons.Default.Timer,
+                        title = stringResource(id = R.string.auto_lock_duration),
+                        description = stringResource(id = autoLockLabelRes),
+                        trailing = {
+                            Icon(
+                                imageVector = Icons.Default.ChevronRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        },
+                        onClick = { showAutoLockSheet = true },
+                        modifier = Modifier.testTag("autolock_row")
+                    )
+                }
+            }
+
+            // 6. Section: Security
+            item {
+                SettingsSectionHeader(title = stringResource(id = R.string.settings_section_security))
+            }
+
+            // 7. Card: Security Credentials
+            item {
+                SettingsCard {
+                    // Master password row
+                    SettingsRow(
+                        icon = Icons.Default.VpnKey,
+                        title = stringResource(id = R.string.change_master_password),
+                        description = stringResource(id = R.string.change_master_password_desc),
+                        trailing = {
+                            Icon(
+                                imageVector = Icons.Default.ChevronRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        },
+                        onClick = { showPasswordDialog = true },
+                        modifier = Modifier.testTag("change_master_password_row")
+                    )
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+
+                    // 6-digit PIN row
+                    SettingsRow(
+                        icon = Icons.Default.Pin,
+                        title = stringResource(id = R.string.pin_section_title),
+                        description = if (hasPinConfigured) {
+                            stringResource(id = R.string.pin_status_enabled)
+                        } else {
+                            stringResource(id = R.string.pin_status_disabled)
+                        },
+                        trailing = {
+                            if (hasPinConfigured) {
+                                FilledTonalButton(
+                                    onClick = {
+                                        isChangingPin = true
+                                        pinMasterPass = ""
+                                        pinError = null
+                                        showPinMasterVerifyDialog = true
+                                    },
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier.testTag("change_pin_button")
+                                ) {
+                                    Text(stringResource(id = R.string.action_change))
+                                }
+                            } else {
                                 Button(
                                     onClick = {
                                         isChangingPin = false
@@ -429,533 +301,536 @@ fun SettingsScreen(
                                         pinError = null
                                         showPinMasterVerifyDialog = true
                                     },
-                                    shape = RoundedCornerShape(12.dp),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .heightIn(min = 48.dp)
-                                        .testTag("enable_pin_button")
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier.testTag("enable_pin_button")
                                 ) {
                                     Text(stringResource(id = R.string.enable_pin))
                                 }
+                            }
+                        }
+                    )
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+
+                    // Biometric Unlock row
+                    SettingsRow(
+                        icon = Icons.Default.Fingerprint,
+                        title = stringResource(id = R.string.biometric_toggle_title),
+                        description = if (!hasPinConfigured) {
+                            stringResource(id = R.string.biometric_requires_pin_hint)
+                        } else {
+                            stringResource(id = R.string.biometric_toggle_desc)
+                        },
+                        trailing = {
+                            Switch(
+                                checked = vaultSettings.biometricEnabled && hasPinConfigured,
+                                onCheckedChange = { isChecked ->
+                                    if (!isChecked) {
+                                        vaultViewModel.setBiometricEnabled(false)
+                                        scope.launch {
+                                            snackbarHostState.showSnackbar(context.getString(R.string.biometric_disabled_success))
+                                        }
+                                    } else {
+                                        val pinReady = vaultViewModel.isPinConfigured() && vaultViewModel.hasBiometricKey()
+                                        if (!pinReady) {
+                                            scope.launch {
+                                                val result = snackbarHostState.showSnackbar(
+                                                    message = context.getString(R.string.biometric_requires_pin),
+                                                    actionLabel = context.getString(R.string.biometric_setup_pin_action),
+                                                    duration = SnackbarDuration.Long
+                                                )
+                                                if (result == SnackbarResult.ActionPerformed) {
+                                                    isChangingPin = false
+                                                    pinMasterPass = ""
+                                                    pinError = null
+                                                    showPinMasterVerifyDialog = true
+                                                }
+                                            }
+                                        } else {
+                                            when (BiometricHelper.getBiometricStatus(context)) {
+                                                BiometricManager.BIOMETRIC_SUCCESS -> {
+                                                    val activity = context.findFragmentActivity()
+                                                    if (activity != null) {
+                                                        BiometricHelper.showBiometricPrompt(
+                                                            activity = activity,
+                                                            title = context.getString(R.string.biometric_prompt_title),
+                                                            subtitle = context.getString(R.string.biometric_prompt_subtitle),
+                                                            negativeButtonText = context.getString(R.string.cancel),
+                                                            onSuccess = {
+                                                                val ok = vaultViewModel.setBiometricEnabled(true)
+                                                                scope.launch {
+                                                                    if (ok) {
+                                                                        snackbarHostState.showSnackbar(context.getString(R.string.biometric_enabled_success))
+                                                                    } else {
+                                                                        snackbarHostState.showSnackbar(context.getString(R.string.biometric_requires_pin))
+                                                                    }
+                                                                }
+                                                            },
+                                                            onErrorOrCancel = { isCancel, errString ->
+                                                                scope.launch {
+                                                                    val msg = if (isCancel || errString.isBlank()) {
+                                                                        context.getString(R.string.biometric_auth_failed)
+                                                                    } else {
+                                                                        "${context.getString(R.string.biometric_auth_failed)} ($errString)"
+                                                                    }
+                                                                    snackbarHostState.showSnackbar(msg)
+                                                                }
+                                                            }
+                                                        )
+                                                    } else {
+                                                        scope.launch {
+                                                            snackbarHostState.showSnackbar(context.getString(R.string.biometric_activity_error))
+                                                        }
+                                                    }
+                                                }
+                                                BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED -> {
+                                                    scope.launch {
+                                                        val res = snackbarHostState.showSnackbar(
+                                                            message = context.getString(R.string.biometric_not_enrolled),
+                                                            actionLabel = context.getString(R.string.biometric_enroll_action),
+                                                            duration = SnackbarDuration.Long
+                                                        )
+                                                        if (res == SnackbarResult.ActionPerformed) {
+                                                            try {
+                                                                val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                                                                    Intent(Settings.ACTION_BIOMETRIC_ENROLL).apply {
+                                                                        putExtra(
+                                                                            Settings.EXTRA_BIOMETRIC_AUTHENTICATORS_ALLOWED,
+                                                                            BiometricManager.Authenticators.BIOMETRIC_STRONG
+                                                                        )
+                                                                    }
+                                                                } else {
+                                                                    Intent(Settings.ACTION_SECURITY_SETTINGS)
+                                                                }
+                                                                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                                                context.startActivity(intent)
+                                                            } catch (_: Exception) {
+                                                                try {
+                                                                    context.startActivity(
+                                                                        Intent(Settings.ACTION_SECURITY_SETTINGS).apply {
+                                                                            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                                                        }
+                                                                    )
+                                                                } catch (_: Exception) {}
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                                else -> {
+                                                    scope.launch {
+                                                        snackbarHostState.showSnackbar(context.getString(R.string.biometric_not_available))
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                modifier = Modifier.testTag("biometric_switch")
+                            )
+                        }
+                    )
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+
+                    // Recovery key row
+                    SettingsRow(
+                        icon = Icons.Default.Key,
+                        title = stringResource(id = R.string.recovery_section_title),
+                        description = stringResource(id = R.string.recovery_status_active),
+                        trailing = {
+                            OutlinedButton(
+                                onClick = { showRegenerateRecoveryConfirmDialog = true },
+                                shape = RoundedCornerShape(14.dp),
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                                modifier = Modifier.testTag("regenerate_recovery_button")
+                            ) {
+                                Text(stringResource(id = R.string.regenerate))
+                            }
+                        }
+                    )
+                }
+            }
+
+            // 8. Section: Cloud Sync
+            item {
+                SettingsSectionHeader(title = stringResource(id = R.string.settings_section_cloud_sync))
+            }
+
+            // 8. Card: Cloud Sync & Account
+            item {
+                SettingsCard {
+                    // Google Account row
+                    SettingsRow(
+                        icon = if (isCloudConnected) Icons.Default.CloudDone else Icons.Default.CloudOff,
+                        title = stringResource(id = R.string.google_account_title),
+                        description = if (isCloudConnected) {
+                            stringResource(id = R.string.google_account_status_connected)
+                        } else {
+                            stringResource(id = R.string.google_account_status_disconnected)
+                        },
+                        trailing = {
+                            if (!isCloudConnected) {
+                                Button(
+                                    onClick = {
+                                        val activity = context.findActivity()
+                                        if (activity != null) {
+                                            vaultViewModel.signInGoogle(activity) { success, _ ->
+                                                scope.launch {
+                                                    if (success) {
+                                                        snackbarHostState.showSnackbar(context.getString(R.string.google_sign_in_success))
+                                                    } else {
+                                                        snackbarHostState.showSnackbar(context.getString(R.string.google_sign_in_failed))
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    },
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier.testTag("google_sign_in_button")
+                                ) {
+                                    Text(stringResource(id = R.string.google_sign_in))
+                                }
                             } else {
                                 OutlinedButton(
-                                    onClick = {
-                                        isChangingPin = true
-                                        pinMasterPass = ""
-                                        pinError = null
-                                        showPinMasterVerifyDialog = true
-                                    },
-                                    shape = RoundedCornerShape(12.dp),
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .heightIn(min = 48.dp)
-                                        .testTag("change_pin_button")
+                                    onClick = { showSignOutConfirmDialog = true },
+                                    shape = RoundedCornerShape(14.dp),
+                                    colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error),
+                                    modifier = Modifier.testTag("google_sign_out_button")
                                 ) {
-                                    Text(
-                                        text = stringResource(id = R.string.change_pin),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
+                                    Text(stringResource(id = R.string.google_sign_out))
                                 }
+                            }
+                        }
+                    )
 
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+
+                    // Sync on/off toggle
+                    SettingsRow(
+                        icon = Icons.Default.Sync,
+                        title = stringResource(id = R.string.sync_enabled_title),
+                        description = stringResource(id = R.string.sync_enabled_desc),
+                        trailing = {
+                            Switch(
+                                checked = vaultSettings.syncEnabled,
+                                onCheckedChange = { isChecked ->
+                                    vaultViewModel.updateSettings(vaultSettings.copy(syncEnabled = isChecked))
+                                    scope.launch {
+                                        val msg = if (isChecked) {
+                                            context.getString(R.string.sync_enabled_success)
+                                        } else {
+                                            context.getString(R.string.sync_disabled_success)
+                                        }
+                                        snackbarHostState.showSnackbar(msg)
+                                    }
+                                },
+                                modifier = Modifier.testTag("sync_enabled_switch")
+                            )
+                        }
+                    )
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+
+                    // Wi-Fi only toggle
+                    SettingsRow(
+                        icon = Icons.Default.Wifi,
+                        title = stringResource(id = R.string.sync_wifi_only),
+                        description = stringResource(id = R.string.sync_wifi_only_desc),
+                        trailing = {
+                            Switch(
+                                checked = vaultSettings.syncWifiOnly,
+                                onCheckedChange = { isChecked ->
+                                    vaultViewModel.updateSettings(vaultSettings.copy(syncWifiOnly = isChecked))
+                                    scope.launch {
+                                        val msg = if (isChecked) {
+                                            context.getString(R.string.snackbar_wifi_only_enabled)
+                                        } else {
+                                            context.getString(R.string.snackbar_wifi_only_disabled)
+                                        }
+                                        snackbarHostState.showSnackbar(msg)
+                                    }
+                                },
+                                modifier = Modifier.testTag("sync_wifi_switch")
+                            )
+                        }
+                    )
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+
+                    // Sync now row
+                    SettingsRow(
+                        icon = Icons.Default.CloudUpload,
+                        title = stringResource(id = R.string.sync_now),
+                        description = stringResource(id = R.string.sync_status_idle),
+                        trailing = {
+                            FilledTonalButton(
+                                onClick = {
+                                    if (!isCloudConnected) {
+                                        scope.launch {
+                                            snackbarHostState.showSnackbar(context.getString(R.string.sync_requires_signin))
+                                        }
+                                    } else {
+                                        val token = vaultViewModel.getSavedAccessToken() ?: ""
+                                        vaultViewModel.triggerSync(token) { result ->
+                                            scope.launch {
+                                                when (result) {
+                                                    is SyncResult.Success -> {
+                                                        snackbarHostState.showSnackbar(context.getString(R.string.sync_triggered_success))
+                                                    }
+                                                    is SyncResult.NoChange -> {
+                                                        snackbarHostState.showSnackbar(context.getString(R.string.sync_status_synced))
+                                                    }
+                                                    is SyncResult.Error -> {
+                                                        val errMsg = if (currentLang == "bn") result.error.messageBn else result.error.messageEn
+                                                        snackbarHostState.showSnackbar(context.getString(R.string.sync_triggered_failed, errMsg))
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                shape = RoundedCornerShape(14.dp),
+                                modifier = Modifier.testTag("sync_now_button")
+                            ) {
+                                Text(stringResource(id = R.string.sync_now))
+                            }
+                        }
+                    )
+                }
+            }
+
+            // 10. Section: About & Support
+            item {
+                SettingsSectionHeader(title = stringResource(id = R.string.settings_section_about))
+            }
+
+            // 11. Card: About / Legal / Updates
+            item {
+                SettingsCard {
+                    SettingsRow(
+                        icon = Icons.Default.Shield,
+                        title = stringResource(id = R.string.about_title),
+                        description = stringResource(id = R.string.developer_name),
+                        trailing = {
+                            Icon(
+                                imageVector = Icons.Default.ChevronRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        },
+                        onClick = { onNavigateToAbout?.invoke() },
+                        modifier = Modifier.testTag("about_app_row")
+                    )
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+
+                    SettingsRow(
+                        icon = Icons.Default.PrivacyTip,
+                        title = stringResource(id = R.string.privacy_policy_title),
+                        description = stringResource(id = R.string.privacy_policy_subtitle),
+                        trailing = {
+                            Icon(
+                                imageVector = Icons.Default.ChevronRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        },
+                        onClick = { onNavigateToPrivacy?.invoke() },
+                        modifier = Modifier.testTag("privacy_policy_row")
+                    )
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+
+                    SettingsRow(
+                        icon = Icons.Default.Gavel,
+                        title = stringResource(id = R.string.terms_title),
+                        description = stringResource(id = R.string.terms_subtitle),
+                        trailing = {
+                            Icon(
+                                imageVector = Icons.Default.ChevronRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        },
+                        onClick = { onNavigateToTerms?.invoke() },
+                        modifier = Modifier.testTag("terms_of_service_row")
+                    )
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+
+                    SettingsRow(
+                        icon = Icons.AutoMirrored.Filled.HelpOutline,
+                        title = stringResource(id = R.string.faq_title),
+                        description = stringResource(id = R.string.faq_subtitle),
+                        trailing = {
+                            Icon(
+                                imageVector = Icons.Default.ChevronRight,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        },
+                        onClick = { onNavigateToFaq?.invoke() },
+                        modifier = Modifier.testTag("faq_row")
+                    )
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+
+                    SettingsRow(
+                        icon = Icons.Default.SystemUpdate,
+                        title = stringResource(id = R.string.update_check_button),
+                        description = "v${BuildConfig.VERSION_NAME} • ${stringResource(id = R.string.app_name)}",
+                        trailing = {
+                            if (isCheckingUpdate) {
+                                CircularProgressIndicator(modifier = Modifier.size(24.dp))
+                            } else {
+                                FilledTonalButton(
+                                    onClick = {
+                                        updateManager.checkForUpdates(isManualCheck = true) { hasUpdate, latestVer ->
+                                            scope.launch {
+                                                if (hasUpdate) {
+                                                    snackbarHostState.showSnackbar("v$latestVer available!")
+                                                } else {
+                                                    snackbarHostState.showSnackbar(context.getString(R.string.update_already_latest))
+                                                }
+                                            }
+                                        }
+                                    },
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier.testTag("check_updates_button")
+                                ) {
+                                    Text(stringResource(id = R.string.update_check_button))
+                                }
+                            }
+                        }
+                    )
+                }
+            }
+
+            // 12. Section: Danger Zone
+            item {
+                SettingsSectionHeader(title = stringResource(id = R.string.settings_section_danger))
+            }
+
+            // 13. Card: Danger Zone Actions
+            item {
+                SettingsCard {
+                    if (hasPinConfigured) {
+                        SettingsRow(
+                            icon = Icons.Default.PinEnd,
+                            title = stringResource(id = R.string.disable_pin),
+                            description = stringResource(id = R.string.confirm_disable_pin_message),
+                            iconTint = MaterialTheme.colorScheme.error,
+                            iconContainerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f),
+                            trailing = {
                                 Button(
                                     onClick = { showDisablePinConfirmDialog = true },
                                     colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                                    shape = RoundedCornerShape(12.dp),
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .heightIn(min = 48.dp)
-                                        .testTag("disable_pin_button")
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier.testTag("disable_pin_button")
                                 ) {
-                                    Text(
-                                        text = stringResource(id = R.string.disable_pin),
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
+                                    Text(stringResource(id = R.string.disable_pin))
                                 }
                             }
+                        )
+                        if (isCloudConnected) {
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                         }
                     }
-                }
 
-                // Biometric Unlock Card
-                SettingsCardContainer {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        SettingsIconBadge(icon = Icons.Default.Fingerprint)
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(id = R.string.biometric_toggle_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                text = if (!hasPinConfigured) {
-                                    stringResource(id = R.string.biometric_requires_pin_hint)
-                                } else {
-                                    stringResource(id = R.string.biometric_toggle_desc)
-                                },
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (!hasPinConfigured) {
-                                    MaterialTheme.colorScheme.error.copy(alpha = 0.85f)
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
+                    if (isCloudConnected) {
+                        SettingsRow(
+                            icon = Icons.Default.DeleteForever,
+                            title = stringResource(id = R.string.delete_cloud_copy),
+                            description = stringResource(id = R.string.confirm_delete_cloud_copy_title),
+                            iconTint = MaterialTheme.colorScheme.error,
+                            iconContainerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f),
+                            trailing = {
+                                Button(
+                                    onClick = { showDeleteCloudConfirmDialog = true },
+                                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier.testTag("delete_cloud_copy_button")
+                                ) {
+                                    Text(stringResource(id = R.string.delete))
                                 }
-                            )
-                        }
-                        Switch(
-                            checked = vaultSettings.biometricEnabled && hasPinConfigured,
-                            onCheckedChange = { isChecked ->
-                                if (!isChecked) {
-                                    vaultViewModel.setBiometricEnabled(false)
-                                    scope.launch {
-                                        snackbarHostState.showSnackbar(context.getString(R.string.biometric_disabled_success))
-                                    }
-                                } else {
-                                    val pinReady = vaultViewModel.isPinConfigured() && vaultViewModel.hasBiometricKey()
-                                    if (!pinReady) {
-                                        scope.launch {
-                                            val result = snackbarHostState.showSnackbar(
-                                                message = context.getString(R.string.biometric_requires_pin),
-                                                actionLabel = context.getString(R.string.biometric_setup_pin_action),
-                                                duration = SnackbarDuration.Long
-                                            )
-                                            if (result == SnackbarResult.ActionPerformed) {
-                                                isChangingPin = false
-                                                pinMasterPass = ""
-                                                pinError = null
-                                                showPinMasterVerifyDialog = true
-                                            }
-                                        }
-                                    } else {
-                                        when (BiometricHelper.getBiometricStatus(context)) {
-                                            BiometricManager.BIOMETRIC_SUCCESS -> {
-                                                val activity = context.findFragmentActivity()
-                                                if (activity != null) {
-                                                    BiometricHelper.showBiometricPrompt(
-                                                        activity = activity,
-                                                        title = context.getString(R.string.biometric_prompt_title),
-                                                        subtitle = context.getString(R.string.biometric_prompt_subtitle),
-                                                        negativeButtonText = context.getString(R.string.cancel),
-                                                        onSuccess = {
-                                                            val ok = vaultViewModel.setBiometricEnabled(true)
-                                                            scope.launch {
-                                                                if (ok) {
-                                                                    snackbarHostState.showSnackbar(context.getString(R.string.biometric_enabled_success))
-                                                                } else {
-                                                                    snackbarHostState.showSnackbar(context.getString(R.string.biometric_requires_pin))
-                                                                }
-                                                            }
-                                                        },
-                                                        onErrorOrCancel = { isCancel, errString ->
-                                                            scope.launch {
-                                                                val msg = if (isCancel || errString.isBlank()) {
-                                                                    context.getString(R.string.biometric_auth_failed)
-                                                                } else {
-                                                                    "${context.getString(R.string.biometric_auth_failed)} ($errString)"
-                                                                }
-                                                                snackbarHostState.showSnackbar(msg)
-                                                            }
-                                                        }
-                                                    )
-                                                } else {
-                                                    scope.launch {
-                                                        snackbarHostState.showSnackbar(context.getString(R.string.biometric_activity_error))
-                                                    }
-                                                }
-                                            }
-                                            BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED -> {
-                                                scope.launch {
-                                                    val res = snackbarHostState.showSnackbar(
-                                                        message = context.getString(R.string.biometric_not_enrolled),
-                                                        actionLabel = context.getString(R.string.biometric_enroll_action),
-                                                        duration = SnackbarDuration.Long
-                                                    )
-                                                    if (res == SnackbarResult.ActionPerformed) {
-                                                        try {
-                                                            val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                                                                Intent(Settings.ACTION_BIOMETRIC_ENROLL).apply {
-                                                                    putExtra(
-                                                                        Settings.EXTRA_BIOMETRIC_AUTHENTICATORS_ALLOWED,
-                                                                        BiometricManager.Authenticators.BIOMETRIC_STRONG
-                                                                    )
-                                                                }
-                                                            } else {
-                                                                Intent(Settings.ACTION_SECURITY_SETTINGS)
-                                                            }
-                                                            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                                            context.startActivity(intent)
-                                                        } catch (_: Exception) {
-                                                            try {
-                                                                context.startActivity(
-                                                                    Intent(Settings.ACTION_SECURITY_SETTINGS).apply {
-                                                                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                                                    }
-                                                                )
-                                                            } catch (_: Exception) {}
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                            else -> {
-                                                scope.launch {
-                                                    snackbarHostState.showSnackbar(context.getString(R.string.biometric_not_available))
-                                                }
-                                            }
-                                        }
-                                    }
+                            }
+                        )
+
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
+
+                        SettingsRow(
+                            icon = Icons.AutoMirrored.Filled.ExitToApp,
+                            title = stringResource(id = R.string.google_sign_out),
+                            description = stringResource(id = R.string.confirm_sign_out_title),
+                            iconTint = MaterialTheme.colorScheme.error,
+                            iconContainerColor = MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.45f),
+                            trailing = {
+                                Button(
+                                    onClick = { showSignOutConfirmDialog = true },
+                                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
+                                    shape = RoundedCornerShape(14.dp),
+                                    modifier = Modifier.testTag("sign_out_button")
+                                ) {
+                                    Text(stringResource(id = R.string.google_sign_out))
                                 }
-                            },
-                            modifier = Modifier
-                                .heightIn(min = 48.dp)
-                                .testTag("biometric_switch")
+                            }
                         )
                     }
                 }
+            }
 
-                // Emergency Recovery Key Card
-                SettingsCardContainer {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        SettingsIconBadge(icon = Icons.Default.Key)
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(id = R.string.recovery_section_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                text = stringResource(id = R.string.recovery_status_active),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
-                            )
-                        }
-                        Button(
-                            onClick = { showRegenerateRecoveryConfirmDialog = true },
-                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier
-                                .heightIn(min = 48.dp)
-                                .testTag("regenerate_recovery_button")
-                        ) {
-                            Text(stringResource(id = R.string.regenerate))
-                        }
-                    }
-                }
-
-                // ==========================================
-                // Section 3: Preferences & Appearance
-                // ==========================================
-                Spacer(modifier = Modifier.height(2.dp))
-                SettingsSectionHeader(
-                    icon = Icons.Default.Tune,
-                    title = stringResource(id = R.string.preferences_section_title)
-                )
-
-                // Language Card
-                SettingsCardContainer {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            SettingsIconBadge(icon = Icons.Default.Language)
-                            Spacer(modifier = Modifier.width(14.dp))
-                            Text(
-                                text = stringResource(id = R.string.language_setting),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            FilterChip(
-                                selected = currentLang == "bn",
-                                onClick = {
-                                    settingsViewModel.setLanguage("bn")
-                                    scope.launch { snackbarHostState.showSnackbar("ভাষা পরিবর্তন করা হয়েছে") }
-                                },
-                                label = { Text("বাংলা") },
-                                modifier = Modifier
-                                    .heightIn(min = 48.dp)
-                                    .testTag("lang_bn_chip")
-                            )
-                            FilterChip(
-                                selected = currentLang == "en",
-                                onClick = {
-                                    settingsViewModel.setLanguage("en")
-                                    scope.launch { snackbarHostState.showSnackbar("Language changed to English") }
-                                },
-                                label = { Text("English") },
-                                modifier = Modifier
-                                    .heightIn(min = 48.dp)
-                                    .testTag("lang_en_chip")
-                            )
-                        }
-                    }
-                }
-
-                // Theme Card
-                SettingsCardContainer {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            SettingsIconBadge(icon = Icons.Default.Palette)
-                            Spacer(modifier = Modifier.width(14.dp))
-                            Text(
-                                text = stringResource(id = R.string.theme_setting),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            FilterChip(
-                                selected = currentTheme == "system",
-                                onClick = {
-                                    settingsViewModel.setTheme("system")
-                                    scope.launch { snackbarHostState.showSnackbar("System theme set") }
-                                },
-                                label = { Text(stringResource(id = R.string.theme_system)) },
-                                modifier = Modifier
-                                    .heightIn(min = 48.dp)
-                                    .testTag("theme_system_chip")
-                            )
-                            FilterChip(
-                                selected = currentTheme == "light",
-                                onClick = {
-                                    settingsViewModel.setTheme("light")
-                                    scope.launch { snackbarHostState.showSnackbar("Light theme set") }
-                                },
-                                label = { Text(stringResource(id = R.string.theme_light)) },
-                                modifier = Modifier
-                                    .heightIn(min = 48.dp)
-                                    .testTag("theme_light_chip")
-                            )
-                            FilterChip(
-                                selected = currentTheme == "dark",
-                                onClick = {
-                                    settingsViewModel.setTheme("dark")
-                                    scope.launch { snackbarHostState.showSnackbar("Dark theme set") }
-                                },
-                                label = { Text(stringResource(id = R.string.theme_dark)) },
-                                modifier = Modifier
-                                    .heightIn(min = 48.dp)
-                                    .testTag("theme_dark_chip")
-                            )
-                        }
-                    }
-                }
-
-                // Auto-lock Duration Card
-                SettingsCardContainer {
-                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            SettingsIconBadge(icon = Icons.Default.Timer)
-                            Spacer(modifier = Modifier.width(14.dp))
-                            Text(
-                                text = stringResource(id = R.string.auto_lock_duration),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                        val timeouts = listOf(30, 60, 120, 300, 600, 900, 1800, 0)
-                        FlowRow(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            timeouts.forEach { secs ->
-                                val labelRes = when (secs) {
-                                    30 -> R.string.autolock_30_sec
-                                    60 -> R.string.autolock_1_min
-                                    120 -> R.string.autolock_2_min
-                                    300 -> R.string.autolock_5_min
-                                    600 -> R.string.autolock_10_min
-                                    900 -> R.string.autolock_15_min
-                                    1800 -> R.string.autolock_30_min
-                                    else -> R.string.autolock_never
-                                }
-                                FilterChip(
-                                    selected = vaultSettings.autoLockSeconds == secs,
-                                    onClick = {
-                                        vaultViewModel.updateSettings(vaultSettings.copy(autoLockSeconds = secs))
-                                        scope.launch { snackbarHostState.showSnackbar("Auto-lock updated") }
-                                    },
-                                    label = { Text(stringResource(id = labelRes)) },
-                                    modifier = Modifier
-                                        .heightIn(min = 48.dp)
-                                        .testTag("autolock_${secs}_chip")
-                                )
-                            }
-                        }
-                    }
-                }
-
-                // Default Generator Length Card
-                SettingsCardContainer {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.weight(1f)
-                            ) {
-                                SettingsIconBadge(icon = Icons.Default.Password)
-                                Spacer(modifier = Modifier.width(14.dp))
-                                Text(
-                                    text = stringResource(id = R.string.default_generator_length),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
-                            Surface(
-                                shape = RoundedCornerShape(10.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer
-                            ) {
-                                Text(
-                                    text = "${vaultSettings.defaultGeneratorLength}",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    fontWeight = FontWeight.Bold,
-                                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                                )
-                            }
-                        }
-                        Slider(
-                            value = vaultSettings.defaultGeneratorLength.toFloat(),
-                            onValueChange = { newVal ->
-                                vaultViewModel.updateSettings(vaultSettings.copy(defaultGeneratorLength = newVal.toInt()))
-                            },
-                            valueRange = 8f..32f,
-                            steps = 23,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 48.dp)
-                                .testTag("default_generator_slider")
-                        )
-                    }
-                }
-
-                // ==========================================
-                // Section 4: Information, Legal & Support
-                // ==========================================
-                Spacer(modifier = Modifier.height(2.dp))
-                SettingsSectionHeader(
-                    icon = Icons.Default.Info,
-                    title = stringResource(id = R.string.legal_support_section_title)
-                )
-
-                // App Update Card
-                val updateManager = remember { com.example.update.AppUpdateManager.getInstance(context) }
-                val isCheckingUpdate by updateManager.isChecking.collectAsState()
-
-                SettingsCardContainer {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        SettingsIconBadge(icon = Icons.Default.SystemUpdate)
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = stringResource(id = R.string.update_check_button),
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                text = "v${com.example.BuildConfig.VERSION_NAME} • ${stringResource(id = R.string.app_name)}",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
-                            )
-                        }
-
-                        if (isCheckingUpdate) {
-                            CircularProgressIndicator(modifier = Modifier.size(28.dp))
-                        } else {
-                            FilledTonalButton(
-                                onClick = {
-                                    updateManager.checkForUpdates(isManualCheck = true) { hasUpdate, latestVer ->
-                                        scope.launch {
-                                            if (hasUpdate) {
-                                                snackbarHostState.showSnackbar("v$latestVer available!")
-                                            } else {
-                                                snackbarHostState.showSnackbar(context.getString(R.string.update_already_latest))
-                                            }
-                                        }
-                                    }
-                                },
-                                shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier
-                                    .heightIn(min = 48.dp)
-                                    .testTag("check_updates_button")
-                            ) {
-                                Text(stringResource(id = R.string.update_check_button))
-                            }
-                        }
-                    }
-                }
-
-                // About Secure Vault Card
-                SettingsNavigationCard(
-                    icon = Icons.Default.Shield,
-                    title = stringResource(id = R.string.about_title),
-                    subtitle = stringResource(id = R.string.developer_name),
-                    testTag = "about_app_card",
-                    onClick = { onNavigateToAbout?.invoke() }
-                )
-
-                // Privacy Policy Card
-                SettingsNavigationCard(
-                    icon = Icons.Default.PrivacyTip,
-                    title = stringResource(id = R.string.privacy_policy_title),
-                    subtitle = stringResource(id = R.string.privacy_policy_subtitle),
-                    testTag = "privacy_policy_card",
-                    onClick = { onNavigateToPrivacy?.invoke() }
-                )
-
-                // Terms of Service Card
-                SettingsNavigationCard(
-                    icon = Icons.Default.Gavel,
-                    title = stringResource(id = R.string.terms_title),
-                    subtitle = stringResource(id = R.string.terms_subtitle),
-                    testTag = "terms_of_service_card",
-                    onClick = { onNavigateToTerms?.invoke() }
-                )
-
-                // Help & FAQ Card
-                SettingsNavigationCard(
-                    icon = Icons.Default.HelpOutline,
-                    title = stringResource(id = R.string.faq_title),
-                    subtitle = stringResource(id = R.string.faq_subtitle),
-                    testTag = "faq_card",
-                    onClick = { onNavigateToFaq?.invoke() }
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
+            item {
+                Spacer(modifier = Modifier.height(24.dp))
             }
         }
     }
 
-    // ==========================================
-    // Dialog: Delete Cloud Copy Confirm
-    // ==========================================
+    // Auto-lock Bottom Sheet
+    if (showAutoLockSheet) {
+        AutoLockBottomSheet(
+            selectedSeconds = vaultSettings.autoLockSeconds,
+            onSelect = { secs ->
+                vaultViewModel.updateSettings(vaultSettings.copy(autoLockSeconds = secs))
+                showAutoLockSheet = false
+                scope.launch {
+                    snackbarHostState.showSnackbar(context.getString(R.string.snackbar_autolock_changed))
+                }
+            },
+            onDismiss = { showAutoLockSheet = false }
+        )
+    }
+
+    // Dialog: Sign Out Google (Destructive)
+    if (showSignOutConfirmDialog) {
+        ConfirmDialog(
+            title = stringResource(id = R.string.confirm_sign_out_title),
+            message = stringResource(id = R.string.confirm_sign_out_message),
+            confirmText = stringResource(id = R.string.google_sign_out),
+            isDestructive = true,
+            onConfirm = {
+                showSignOutConfirmDialog = false
+                val activity = context.findActivity()
+                if (activity != null) {
+                    vaultViewModel.signOutGoogle(activity) { success ->
+                        scope.launch {
+                            if (success) {
+                                snackbarHostState.showSnackbar(context.getString(R.string.google_sign_out_success))
+                            }
+                        }
+                    }
+                }
+            },
+            onDismiss = { showSignOutConfirmDialog = false }
+        )
+    }
+
+    // Dialog: Delete Cloud Copy (Destructive)
     if (showDeleteCloudConfirmDialog) {
         ConfirmDialog(
             title = stringResource(id = R.string.confirm_delete_cloud_copy_title),
             message = stringResource(id = R.string.confirm_delete_cloud_copy_message),
             confirmText = stringResource(id = R.string.delete),
+            isDestructive = true,
             onConfirm = {
                 showDeleteCloudConfirmDialog = false
                 vaultViewModel.deleteCloudCopy { success, _ ->
@@ -972,9 +847,86 @@ fun SettingsScreen(
         )
     }
 
-    // ==========================================
+    // Dialog: Disable PIN (Destructive)
+    if (showDisablePinConfirmDialog) {
+        ConfirmDialog(
+            title = stringResource(id = R.string.confirm_disable_pin_title),
+            message = stringResource(id = R.string.confirm_disable_pin_message),
+            confirmText = stringResource(id = R.string.disable_pin),
+            isDestructive = true,
+            onConfirm = {
+                showDisablePinConfirmDialog = false
+                disablePinMasterPass = ""
+                disablePinError = null
+                showDisablePinMasterPassDialog = true
+            },
+            onDismiss = { showDisablePinConfirmDialog = false }
+        )
+    }
+
+    // Dialog: Disable PIN Master Password Prompt
+    if (showDisablePinMasterPassDialog) {
+        AlertDialog(
+            onDismissRequest = { showDisablePinMasterPassDialog = false },
+            title = { Text(stringResource(id = R.string.disable_pin)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = stringResource(id = R.string.enter_master_password_prompt),
+                        style = MaterialTheme.typography.bodyMedium
+                    )
+                    OutlinedTextField(
+                        value = disablePinMasterPass,
+                        onValueChange = { disablePinMasterPass = it; disablePinError = null },
+                        label = { Text(stringResource(id = R.string.master_password)) },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .testTag("disable_pin_master_input")
+                    )
+                    if (disablePinError != null) {
+                        Text(
+                            text = disablePinError!!,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodySmall
+                        )
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        vaultViewModel.disablePin(disablePinMasterPass.toCharArray()) { success, _ ->
+                            if (success) {
+                                showDisablePinMasterPassDialog = false
+                                pinRefreshTick++
+                                scope.launch {
+                                    snackbarHostState.showSnackbar(context.getString(R.string.pin_disabled_success))
+                                }
+                            } else {
+                                disablePinError = context.getString(R.string.error_wrong_current_password)
+                            }
+                        }
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text(stringResource(id = R.string.disable_pin))
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showDisablePinMasterPassDialog = false },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text(stringResource(id = R.string.cancel))
+                }
+            }
+        )
+    }
+
     // Dialog: Change Master Password
-    // ==========================================
     if (showPasswordDialog) {
         AlertDialog(
             onDismissRequest = { showPasswordDialog = false },
@@ -1046,9 +998,7 @@ fun SettingsScreen(
                             }
                         }
                     },
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .testTag("confirm_change_password")
+                    modifier = Modifier.heightIn(min = 48.dp)
                 ) {
                     Text(stringResource(id = R.string.save))
                 }
@@ -1064,9 +1014,7 @@ fun SettingsScreen(
         )
     }
 
-    // ==========================================
     // Dialog: Verify Master Password for PIN Setup
-    // ==========================================
     if (showPinMasterVerifyDialog) {
         AlertDialog(
             onDismissRequest = { showPinMasterVerifyDialog = false },
@@ -1112,9 +1060,7 @@ fun SettingsScreen(
                             }
                         }
                     },
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .testTag("pin_verify_master_confirm_button")
+                    modifier = Modifier.heightIn(min = 48.dp)
                 ) {
                     Text(stringResource(id = R.string.action_change))
                 }
@@ -1130,9 +1076,7 @@ fun SettingsScreen(
         )
     }
 
-    // ==========================================
-    // Dialog: Set Up / Change PIN Dialog
-    // ==========================================
+    // Dialog: PIN Setup dialog fallback
     if (showPinSetupDialog) {
         AlertDialog(
             onDismissRequest = { showPinSetupDialog = false },
@@ -1156,7 +1100,6 @@ fun SettingsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 56.dp)
-                            .testTag("pin_master_password_input")
                     )
                     OutlinedTextField(
                         value = pinValue,
@@ -1173,7 +1116,6 @@ fun SettingsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 56.dp)
-                            .testTag("pin_new_input")
                     )
                     OutlinedTextField(
                         value = pinConfirmValue,
@@ -1190,7 +1132,6 @@ fun SettingsScreen(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 56.dp)
-                            .testTag("pin_confirm_input")
                     )
                     if (pinError != null) {
                         Text(
@@ -1225,9 +1166,7 @@ fun SettingsScreen(
                             }
                         }
                     },
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .testTag("pin_submit_button")
+                    modifier = Modifier.heightIn(min = 48.dp)
                 ) {
                     Text(stringResource(id = R.string.save))
                 }
@@ -1243,98 +1182,13 @@ fun SettingsScreen(
         )
     }
 
-    // ==========================================
-    // Dialog: Disable PIN ConfirmDialog
-    // ==========================================
-    if (showDisablePinConfirmDialog) {
-        ConfirmDialog(
-            title = stringResource(id = R.string.confirm_disable_pin_title),
-            message = stringResource(id = R.string.confirm_disable_pin_message),
-            confirmText = stringResource(id = R.string.disable_pin),
-            onConfirm = {
-                showDisablePinConfirmDialog = false
-                disablePinMasterPass = ""
-                disablePinError = null
-                showDisablePinMasterPassDialog = true
-            },
-            onDismiss = { showDisablePinConfirmDialog = false }
-        )
-    }
-
-    // ==========================================
-    // Dialog: Disable PIN Master Password Prompt
-    // ==========================================
-    if (showDisablePinMasterPassDialog) {
-        AlertDialog(
-            onDismissRequest = { showDisablePinMasterPassDialog = false },
-            title = { Text(stringResource(id = R.string.disable_pin)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = stringResource(id = R.string.enter_master_password_prompt),
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    OutlinedTextField(
-                        value = disablePinMasterPass,
-                        onValueChange = { disablePinMasterPass = it; disablePinError = null },
-                        label = { Text(stringResource(id = R.string.master_password)) },
-                        singleLine = true,
-                        visualTransformation = PasswordVisualTransformation(),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 56.dp)
-                            .testTag("disable_pin_master_input")
-                    )
-                    if (disablePinError != null) {
-                        Text(
-                            text = disablePinError!!,
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodySmall
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        vaultViewModel.disablePin(disablePinMasterPass.toCharArray()) { success, _ ->
-                            if (success) {
-                                showDisablePinMasterPassDialog = false
-                                pinRefreshTick++
-                                scope.launch {
-                                    snackbarHostState.showSnackbar(context.getString(R.string.pin_disabled_success))
-                                }
-                            } else {
-                                disablePinError = context.getString(R.string.error_wrong_current_password)
-                            }
-                        }
-                    },
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .testTag("confirm_disable_pin_button")
-                ) {
-                    Text(stringResource(id = R.string.disable_pin))
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { showDisablePinMasterPassDialog = false },
-                    modifier = Modifier.heightIn(min = 48.dp)
-                ) {
-                    Text(stringResource(id = R.string.cancel))
-                }
-            }
-        )
-    }
-
-    // ==========================================
-    // Dialog: Regenerate Recovery Key ConfirmDialog
-    // ==========================================
+    // Dialog: Regenerate Recovery Key Confirm (Destructive)
     if (showRegenerateRecoveryConfirmDialog) {
         ConfirmDialog(
             title = stringResource(id = R.string.confirm_regenerate_recovery_title),
             message = stringResource(id = R.string.confirm_regenerate_recovery_message),
             confirmText = stringResource(id = R.string.regenerate),
+            isDestructive = true,
             onConfirm = {
                 showRegenerateRecoveryConfirmDialog = false
                 regenMasterPass = ""
@@ -1345,9 +1199,7 @@ fun SettingsScreen(
         )
     }
 
-    // ==========================================
     // Dialog: Regenerate Recovery Key Master Password Prompt
-    // ==========================================
     if (showRegenerateRecoveryMasterPassDialog) {
         AlertDialog(
             onDismissRequest = { showRegenerateRecoveryMasterPassDialog = false },
@@ -1394,9 +1246,7 @@ fun SettingsScreen(
                             }
                         }
                     },
-                    modifier = Modifier
-                        .heightIn(min = 48.dp)
-                        .testTag("confirm_regen_recovery_button")
+                    modifier = Modifier.heightIn(min = 48.dp)
                 ) {
                     Text(stringResource(id = R.string.regenerate))
                 }
@@ -1412,9 +1262,7 @@ fun SettingsScreen(
         )
     }
 
-    // ==========================================
     // Dialog: Show Newly Generated Recovery Key
-    // ==========================================
     if (showNewRecoveryKeyDialog && newlyGeneratedRecoveryKeyBytes != null) {
         val keyBytes = newlyGeneratedRecoveryKeyBytes!!
         val formattedKey = remember(keyBytes) {
@@ -1437,7 +1285,7 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.error
                     )
                     Surface(
-                        shape = RoundedCornerShape(8.dp),
+                        shape = RoundedCornerShape(12.dp),
                         color = MaterialTheme.colorScheme.surfaceVariant,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -1458,6 +1306,7 @@ fun SettingsScreen(
                                 snackbarHostState.showSnackbar(context.getString(R.string.recovery_key_copied))
                             }
                         },
+                        shape = RoundedCornerShape(14.dp),
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
@@ -1483,181 +1332,5 @@ fun SettingsScreen(
                 }
             }
         )
-    }
-}
-
-@Composable
-private fun SettingsSectionHeader(
-    icon: ImageVector,
-    title: String
-) {
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
-    ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.size(18.dp)
-        )
-        Text(
-            text = title,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary
-        )
-    }
-}
-
-@Composable
-private fun SettingsCardContainer(
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f)
-        ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            content = content
-        )
-    }
-}
-
-@Composable
-private fun SettingsIconBadge(
-    icon: ImageVector,
-    tint: Color = MaterialTheme.colorScheme.primary
-) {
-    Surface(
-        shape = RoundedCornerShape(12.dp),
-        color = tint.copy(alpha = 0.14f),
-        modifier = Modifier.size(42.dp)
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = tint,
-                modifier = Modifier.size(22.dp)
-            )
-        }
-    }
-}
-
-@Composable
-private fun StatusPillBadge(active: Boolean) {
-    Surface(
-        shape = RoundedCornerShape(10.dp),
-        color = if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceVariant
-    ) {
-        Text(
-            text = stringResource(id = if (active) R.string.status_active else R.string.status_inactive),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.Bold,
-            color = if (active) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
-        )
-    }
-}
-
-@Composable
-private fun SettingsToggleRow(
-    title: String,
-    subtitle: String,
-    checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit,
-    testTag: String
-) {
-    Row(
-        modifier = Modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = 12.dp)
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Medium
-            )
-            Text(
-                text = subtitle,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
-            )
-        }
-        Switch(
-            checked = checked,
-            onCheckedChange = onCheckedChange,
-            modifier = Modifier
-                .heightIn(min = 48.dp)
-                .testTag(testTag)
-        )
-    }
-}
-
-@Composable
-private fun SettingsNavigationCard(
-    icon: ImageVector,
-    title: String,
-    subtitle: String,
-    testTag: String,
-    onClick: () -> Unit
-) {
-    Card(
-        onClick = onClick,
-        modifier = Modifier
-            .fillMaxWidth()
-            .testTag(testTag),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.72f)
-        ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 0.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 72.dp)
-                .padding(16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            SettingsIconBadge(icon = icon)
-            Column(modifier = Modifier.weight(1f)) {
-                Text(
-                    text = title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
-                )
-            }
-            Icon(
-                imageVector = Icons.Default.ChevronRight,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-            )
-        }
     }
 }
